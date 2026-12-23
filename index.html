@@ -115,7 +115,16 @@
     background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
   }
   .answer { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 16px 0; white-space: pre-line; }
-  .sources { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .sources { color: var(--muted); font-size: 13px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+  .src { background: none; border: none; padding: 0 2px; font-size: 13px; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+  .src[aria-expanded="true"] { font-weight: 700; text-decoration-style: solid; }
+  .ref {
+    margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2);
+    max-height: 280px; overflow: auto; padding: 10px 12px; font-size: 14px; line-height: 1.55; white-space: pre-line;
+  }
+  .ref-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; white-space: normal; }
+  .ref-head a { color: var(--muted); }
+  .ref mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
   .yours { color: var(--muted); font-size: 14px; white-space: pre-line; margin-top: 12px; }
   .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
   .grades button { padding: 12px 8px; font-weight: 600; }
@@ -361,7 +370,8 @@
 </main>
 
 <!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
-<script src="questions.js?v=10"></script>
+<script src="questions.js?v=11"></script>
+<script src="guide.js?v=11"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -575,9 +585,49 @@
     }
   }
 
-  // General cards list the matchups they were drawn from.
-  const answerHtml = card => md(card.a) +
-    (card.sources?.length ? `<div class="sources">From: ${card.sources.map(esc).join(", ")}</div>` : "");
+  // Under each answer: links to the guide's original text. General cards link every source matchup.
+  const GUIDE = window.GUIDE || {};
+  const answerHtml = card => {
+    const refs = card.sources?.length ? card.sources : [card.champ.name];
+    const links = refs.filter(n => GUIDE[n]).map(n =>
+      `<button class="src" data-ref="${esc(n)}" aria-expanded="false">${card.sources?.length ? esc(n) : "📖 Reference"}</button>`).join("");
+    return md(card.a) + (links ? `<div class="sources">${card.sources?.length ? "From:" : ""} ${links}</div><div class="ref hidden"></div>` : "");
+  };
+
+  // Highlight the guide sentences that share the most meaningful words with the card.
+  const STOP = new Set("the a an and or but if then than so to of in on at for with from by as is are was were be been it its it's this that these those you your he she his her him they them their we i can will just very more most much also not no do does dont don't get got have has into out up down over after before when while only even about which what who how why there here all any some one two lot really should would could make makes like".split(" "));
+  const words = t => (t.toLowerCase().match(/[a-z0-9']+/g) || []).map(w => w.replace(/'s$/, "")).filter(w => w.length > 2 && !STOP.has(w));
+  function refHtml(name, card) {
+    const text = GUIDE[name];
+    const keys = new Set(words(card.q + " " + card.a).filter(w => !words(name).includes(w)));
+    const segs = text.match(/[^.!?\n]+[.!?]*[ \t]*|\n/g) || [text];
+    const scores = segs.map(seg => new Set(words(seg).filter(w => keys.has(w))).size);
+    const best = Math.max(0, ...scores);
+    const cut = Math.max(2, Math.ceil(best * 0.6));
+    const top = scores.map((sc, i) => [sc, i]).filter(([sc]) => sc >= cut).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, i]) => i);
+    const body = segs.map((seg, i) => top.includes(i) ? `<mark>${esc(seg)}</mark>` : esc(seg)).join("");
+    return `<div class="ref-head"><span><b>${esc(name)}</b> · from the guide</span><a href="${esc(window.GUIDE_URL || "#")}" target="_blank" rel="noopener">open guide ↗</a></div>${body}`;
+  }
+
+  function showRef(btn, toggle) {
+    const box = btn.closest(".answer").querySelector(".ref");
+    const name = btn.dataset.ref;
+    const open = box.dataset.name === name && !box.classList.contains("hidden");
+    if (open && !toggle) return;
+    btn.closest(".sources").querySelectorAll(".src").forEach(b => b.setAttribute("aria-expanded", "false"));
+    if (open) { box.classList.add("hidden"); box.dataset.name = ""; return; }
+    box.innerHTML = refHtml(name, queue[idx]);
+    box.dataset.name = name; box.classList.remove("hidden");
+    btn.setAttribute("aria-expanded", "true");
+    const mark = box.querySelector("mark");
+    box.scrollTop = mark ? Math.max(0, mark.offsetTop - box.offsetTop - 40) : 0;
+  }
+  document.addEventListener("click", e => { const b = e.target.closest(".src"); if (b) showRef(b, true); });
+  // Hover previews on devices with a mouse.
+  document.addEventListener("mouseover", e => {
+    const b = e.target.closest(".src");
+    if (b && matchMedia("(hover: hover)").matches) showRef(b, false);
+  });
 
   function reveal() {
     const card = queue[idx];

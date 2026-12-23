@@ -5369,7 +5369,7 @@ window.CHAMPIONS = [
       {
         "id": "syndra-06",
         "phase": "QE interaction",
-        "q": "After you've buffered Syndra's E, what timing should you play around?",
+        "q": "Syndra just used her E. What timing should you play around?",
         "a": "Her **E cooldown is very long** compared to yours, so you have a **timer to jump in right after your E comes back up**.",
         "right": "Her E is much longer than yours — jump in right as your E comes back",
         "wrong": [
@@ -9430,5 +9430,6 @@ window.ROSTER = {
 // The page removes these notes from the browser and the changes file automatically.
 window.RESOLVED_NOTES = [
   "mxzn0xysmbvr", // syndra-04 moved to general-01
-  "mxzn8z4gdv9b"  // syndra-09 question reworded
+  "mxzn8z4gdv9b", // syndra-09 question reworded
+  "mxznw1kr518l"  // syndra-06 asks about her E being used, not buffered
 ];
