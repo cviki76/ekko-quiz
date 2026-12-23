@@ -162,6 +162,24 @@
   .note-list li { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
   .note-list li span { flex: 1; white-space: pre-line; }
   .note-list li small { color: var(--muted); display: block; }
+  .pv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pv-champ { margin-top: 18px; }
+  .pv-champ:first-child { margin-top: 0; }
+  .pv-champ h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 8px; }
+  .pv-champ h3 img { width: 24px; height: 24px; border-radius: 5px; }
+  .pv-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 14px; }
+  .pv-item .pv-q { font-weight: 600; }
+  .pv-item .pv-note { border-left: 3px solid var(--mid); padding-left: 10px; margin: 8px 0 4px; white-space: pre-line; }
+  .pv-item .pv-edit { border-left: 3px solid var(--accent); padding-left: 10px; margin: 8px 0 4px; white-space: pre-line; }
+  .pv-item small { color: var(--muted); }
+  .pv-empty { color: var(--muted); text-align: center; padding: 24px 0; }
+  pre.json {
+    margin: 0; padding: 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);
+    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; max-height: 70vh; white-space: pre-wrap; word-break: break-word;
+  }
+  pre.json .k { color: var(--accent); }
+  pre.json .s { color: var(--text); }
+  pre.json .n { color: var(--mid); }
   .file-status { text-align: center; color: var(--muted); font-size: 13px; margin: 18px 0 0; }
   .file-status b { color: var(--text); }
   .hidden { display: none !important; }
@@ -218,6 +236,7 @@
     </div>
     <p class="file-status" id="fileStatus"></p>
     <footer>
+      <button class="link" id="previewBtn">Preview changes</button>
       <button class="link" id="connectBtn">Choose changes file</button>
       <button class="link" id="downloadChangesBtn">Download changes</button>
       <button class="link" id="clearNotesBtn">Clear notes</button>
@@ -286,6 +305,29 @@
         <button id="nCancel">Close</button>
         <button class="primary" id="nSave">Save note</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Changes preview -->
+  <section id="preview" class="hidden">
+    <div class="progress-top">
+      <span id="pvCounts"></span>
+      <button class="link" id="pvBack">Back</button>
+    </div>
+    <div class="panel">
+      <div class="pv-head">
+        <div class="seg" id="pvSeg">
+          <button data-v="read" aria-pressed="true">Readable</button>
+          <button data-v="json" aria-pressed="false">JSON</button>
+        </div>
+        <div class="mini">
+          <span class="sub" id="pvCopied"></span>
+          <button id="pvCopy">Copy JSON</button>
+          <button id="pvDownload">Download</button>
+        </div>
+      </div>
+      <div id="pvRead"></div>
+      <pre class="json hidden" id="pvJson"></pre>
     </div>
   </section>
 
@@ -358,7 +400,7 @@
   const esc = s => s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const show = id => ["home", "quiz", "summary"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  const show = id => ["home", "quiz", "summary", "preview"].forEach(s => $(s).classList.toggle("hidden", s !== id));
   const icon = c => `https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/${c.ddragon}.png`;
 
   // ---------- Home ----------
@@ -766,6 +808,46 @@
   }
 
   $("connectBtn").addEventListener("click", async () => { if (await chooseFile()) await syncFile(); });
+  // Preview of exactly what goes into the changes file.
+  function renderPreview() {
+    const data = changesData();
+    const byChamp = {};
+    for (const n of data.notes) (byChamp[n.champion] ||= { notes: [], edits: [] }).notes.push(n);
+    for (const e of data.edits) (byChamp[e.champion] ||= { notes: [], edits: [] }).edits.push(e);
+    const champOf = name => ROSTER_CHAMPS.find(c => c.name === name);
+    const fmtEdit = ch => Object.entries(ch).map(([k, v]) => `${{ q: "Question", a: "Answer", right: "Correct option", wrong: "Wrong options" }[k] || k}: ${Array.isArray(v) ? v.join(" / ") : v}`).join("\n");
+    $("pvRead").innerHTML = Object.keys(byChamp).length ? Object.entries(byChamp).map(([name, g]) => {
+      const c = champOf(name);
+      return `<div class="pv-champ"><h3>${c ? `<img src="${icon(c)}" alt="">` : ""}${esc(name)}
+        <span class="sub">${g.notes.length ? `${g.notes.length} note${g.notes.length === 1 ? "" : "s"}` : ""}${g.edits.length ? ` ${g.edits.length} edit${g.edits.length === 1 ? "" : "s"}` : ""}</span></h3>
+        ${g.notes.map(n => `<div class="pv-item"><div class="pv-q">${md(n.question)}</div>
+          <div class="pv-note">${esc(n.note)}</div><small>${esc(n.phase || "")} · ${esc(n.cardId)} · ${new Date(n.created).toLocaleString()}</small></div>`).join("")}
+        ${g.edits.map(e => `<div class="pv-item"><div class="pv-q">${md(e.question)}</div>
+          <div class="pv-edit">${esc(fmtEdit(e.changes))}</div><small>older edit · ${esc(e.cardId)}</small></div>`).join("")}
+      </div>`;
+    }).join("") : `<div class="pv-empty">No changes yet. Use 🎤 Note on a card to add one.</div>`;
+    const json = JSON.stringify(data, null, 2);
+    $("pvJson").innerHTML = esc(json)
+      .replace(/^(\s*)(&quot;[^&]*?&quot;)(:)/gm, '$1<span class="k">$2</span>$3')
+      .replace(/(: )(-?\d+(\.\d+)?|true|false|null)/g, '$1<span class="n">$2</span>');
+    $("pvCounts").textContent = `${data.notes.length} note${data.notes.length === 1 ? "" : "s"}` + (data.edits.length ? ` · ${data.edits.length} older edit${data.edits.length === 1 ? "" : "s"}` : "");
+    $("pvCopied").textContent = "";
+  }
+  function setPvTab(v) {
+    setSeg("pvSeg", v);
+    $("pvRead").classList.toggle("hidden", v !== "read");
+    $("pvJson").classList.toggle("hidden", v !== "json");
+  }
+  $("previewBtn").addEventListener("click", () => { renderPreview(); setPvTab("read"); show("preview"); });
+  $("pvBack").addEventListener("click", () => { show("home"); renderHome(); });
+  $("pvSeg").addEventListener("click", e => { const v = e.target.closest("button")?.dataset.v; if (v) setPvTab(v); });
+  $("pvCopy").addEventListener("click", async () => {
+    const json = JSON.stringify(changesData(), null, 2);
+    try { await navigator.clipboard.writeText(json); $("pvCopied").textContent = "Copied ✓"; }
+    catch { setPvTab("json"); getSelection().selectAllChildren($("pvJson")); $("pvCopied").textContent = "Press Ctrl+C"; }
+  });
+  $("pvDownload").addEventListener("click", () => $("downloadChangesBtn").click());
+
   $("downloadChangesBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(changesData(), null, 2)], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "matchup-changes.json" });
