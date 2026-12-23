@@ -139,13 +139,11 @@
   footer { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
   .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .card-top .link { margin-left: auto; }
-  .tag.edited { color: var(--accent); border-color: var(--accent); }
   .edit-form label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
   .edit-form textarea { min-height: 0; }
   .edit-form .hint { margin-top: 2px; }
   .missed-list button.link { font-size: 13px; padding: 0 4px; }
   .tag.noted { color: var(--mid); border-color: var(--mid); }
-  .card-top #editBtn { margin-left: 0; }
   .card-top #noteBtn { margin-left: auto; }
   .mic-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; flex-wrap: wrap; }
   #micBtn.rec { border-color: var(--bad); color: var(--bad); font-weight: 600; }
@@ -215,7 +213,7 @@
       <button class="link" id="connectBtn">Choose changes file</button>
       <button class="link" id="downloadChangesBtn">Download changes</button>
       <button class="link" id="clearNotesBtn">Clear notes</button>
-      <button class="link" id="exportBtn">Export progress & edits</button>
+      <button class="link" id="exportBtn">Export progress</button>
       <button class="link" id="importBtn">Import</button>
       <button class="link" id="resetBtn">Reset progress</button>
       <input type="file" id="importFile" accept="application/json" class="hidden">
@@ -231,10 +229,8 @@
     <div class="panel" id="cardPanel">
       <div class="card-top">
         <span class="tag" id="cardChamp"></span><span class="tag" id="cardPhase"></span>
-        <span class="tag edited hidden" id="cardEdited">edited</span>
         <span class="tag noted hidden" id="cardNoted"></span>
         <button class="link" id="noteBtn">🎤 Note</button>
-        <button class="link" id="editBtn">Edit</button>
       </div>
       <div class="question" id="cardQ"></div>
 
@@ -263,25 +259,6 @@
       </div>
     </div>
 
-    <div class="panel edit-form hidden" id="editPanel">
-      <p class="label">Edit card</p>
-      <label for="eQ">Question</label>
-      <textarea id="eQ" rows="3"></textarea>
-      <label for="eA">Answer (shown after reveal)</label>
-      <textarea id="eA" rows="4"></textarea>
-      <p class="hint">Wrap words in **double asterisks** to make them bold.</p>
-      <label for="eRight">Multiple choice: correct option</label>
-      <textarea id="eRight" rows="2"></textarea>
-      <label>Multiple choice: wrong options</label>
-      <textarea id="eW0" rows="1"></textarea>
-      <textarea id="eW1" rows="1" style="margin-top:6px"></textarea>
-      <textarea id="eW2" rows="1" style="margin-top:6px"></textarea>
-      <div class="actions">
-        <button class="link" id="eRevert">Restore original</button>
-        <button id="eCancel">Cancel</button>
-        <button class="primary" id="eSave">Save</button>
-      </div>
-    </div>
 
     <div class="panel edit-form hidden" id="notePanel">
       <p class="label">Note for this card</p>
@@ -351,9 +328,8 @@
   let progress = load(KEY, {});
   const prefs = Object.assign({ mode: "recall", pool: "due", champs: playable.map(c => c.id) }, load(PREFS, {}));
 
-  // Local edits override the built-in text, keyed by card id.
+  // Older versions let you edit cards directly; those saved edits still apply and go into the changes file.
   const EDITS = "ekko-quiz-edits-v1";
-  const FIELDS = ["q", "a", "right", "wrong"];
   let edits = load(EDITS, {});
   const original = {};
   const allCards = playable.flatMap(c => c.cards.map(card => {
@@ -361,7 +337,6 @@
     return Object.assign({ ...card, champ: c }, edits[card.id]);
   }));
   const cardById = id => allCards.find(c => c.id === id);
-  const isEdited = card => !!edits[card.id];
   function applyEdits() {
     for (const card of allCards) Object.assign(card, original[card.id], edits[card.id]);
   }
@@ -508,7 +483,6 @@
     $("cardChamp").textContent = card.champ.name;
     $("cardPhase").textContent = card.phase;
     $("cardQ").innerHTML = md(card.q);
-    $("cardEdited").classList.toggle("hidden", !isEdited(card));
     renderNoteTag(card);
     const mc = prefs.mode === "mc";
     $("recallBox").classList.toggle("hidden", mc);
@@ -584,7 +558,7 @@
     const weak = results.filter(r => r.grade < 2);
     $("missedWrap").classList.toggle("hidden", !weak.length);
     $("missedList").innerHTML = weak.map(r =>
-      `<li>${md(r.card.q)} <button class="link" data-note="${r.card.id}">Note</button><button class="link" data-edit="${r.card.id}">Edit</button></li>`).join("");
+      `<li>${md(r.card.q)} <button class="link" data-note="${r.card.id}">🎤 Note</button></li>`).join("");
     show("summary");
   }
 
@@ -597,7 +571,7 @@
     b.addEventListener("click", () => { record(+b.dataset.g); next(); }));
 
   document.addEventListener("keydown", e => {
-    if ($("quiz").classList.contains("hidden") || editing || noting) return;
+    if ($("quiz").classList.contains("hidden") || noting) return;
     const typing = document.activeElement === $("typed");
     if (prefs.mode === "recall") {
       const revealed = !$("revealed").classList.contains("hidden");
@@ -609,57 +583,7 @@
     }
   });
 
-  // ---------- Editing ----------
-  let editing = null, editFrom = null;
-
-  function openEdit(card, from) {
-    editing = card; editFrom = from;
-    $("eQ").value = card.q; $("eA").value = card.a; $("eRight").value = card.right;
-    card.wrong.forEach((w, i) => $("eW" + i).value = w);
-    $("eRevert").classList.toggle("hidden", !isEdited(card));
-    $("editPanel").classList.remove("hidden");
-    $("cardPanel").classList.add("hidden");
-    if (from === "summary") show("quiz");
-    $("counter").textContent = `Editing ${card.champ.name} · ${card.phase}`;
-    $("eQ").focus();
-  }
-
-  function closeEdit() {
-    const from = editFrom;
-    editing = null;
-    $("editPanel").classList.add("hidden");
-    $("cardPanel").classList.remove("hidden");
-    if (from === "summary") return finish();
-    const card = queue[idx];
-    const revealed = prefs.mode === "mc" ? answered : !$("revealed").classList.contains("hidden");
-    if (!revealed) return renderCard();
-    // Already answered: refresh the text in place so the card isn't graded twice.
-    $("counter").textContent = `Card ${idx + 1} of ${queue.length}`;
-    $("cardQ").innerHTML = md(card.q);
-    $("cardEdited").classList.toggle("hidden", !isEdited(card));
-    $(prefs.mode === "mc" ? "mcA" : "cardA").innerHTML = md(card.a);
-  }
-
-  function saveEdit() {
-    const val = id => $(id).value.trim();
-    const next = { q: val("eQ"), a: val("eA"), right: val("eRight"), wrong: [val("eW0"), val("eW1"), val("eW2")] };
-    if (!next.q || !next.a) return alert("Question and answer can't be empty.");
-    const orig = original[editing.id];
-    const diff = {};
-    for (const f of FIELDS) if (JSON.stringify(next[f]) !== JSON.stringify(orig[f])) diff[f] = next[f];
-    if (Object.keys(diff).length) edits[editing.id] = diff; else delete edits[editing.id];
-    save(EDITS, edits); applyEdits(); closeEdit(); syncFile();
-  }
-
-  $("editBtn").addEventListener("click", () => openEdit(queue[idx], "quiz"));
-  $("eSave").addEventListener("click", saveEdit);
-  $("eCancel").addEventListener("click", closeEdit);
-  $("eRevert").addEventListener("click", () => {
-    if (!confirm("Throw away your edit and restore the original card?")) return;
-    delete edits[editing.id]; save(EDITS, edits); applyEdits(); closeEdit(); syncFile();
-  });
   $("missedList").addEventListener("click", e => {
-    const id = e.target.dataset?.edit; if (id) openEdit(cardById(id), "summary");
     const nid = e.target.dataset?.note; if (nid) openNote(cardById(nid), "summary");
   });
 
@@ -776,7 +700,8 @@
   }
 
   function renderFileStatus(msg) {
-    const counts = `${notes.length} note${notes.length === 1 ? "" : "s"} · ${Object.keys(edits).length} edit${Object.keys(edits).length === 1 ? "" : "s"}`;
+    const ne = Object.keys(edits).length;
+    const counts = `${notes.length} note${notes.length === 1 ? "" : "s"}` + (ne ? ` · ${ne} older edit${ne === 1 ? "" : "s"}` : "");
     $("fileStatus").innerHTML = msg || (fileHandle
       ? `Saving changes to <b>${esc(fileHandle.name)}</b> · ${counts}`
       : canPickFile ? `Changes file not chosen yet · ${counts}` : `${counts} · this browser can't auto-save files, use Download changes`);
