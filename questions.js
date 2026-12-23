@@ -20,6 +20,9 @@ window.CHAMPIONS = [
           "Stand behind your casters and only last-hit when they're out of mana",
           "Walk straight in for every CS and use E to dodge whatever they throw",
           "Last-hit only with Q from max range so their spells can't reach you"
+        ],
+        "sources": [
+          "Syndra"
         ]
       },
       {
