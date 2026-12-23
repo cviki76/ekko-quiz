@@ -201,3 +201,15 @@ window.CHAMPIONS = [
     ]
   }
 ];
+
+// Every matchup in the guide, grouped by its threat level.
+// Champions without cards yet still show in the picker, greyed out.
+window.ROSTER = {
+  Extreme: ["Akali", "Yasuo", "Ryze"],
+  Major: ["Orianna", "LeBlanc", "Sylas", "Akshan", "Zoe", "Qiyana", "Aurora", "Diana", "Jayce", "Kennen"],
+  Even: ["Viktor", "Lissandra", "Ahri", "Yone", "Fizz", "Galio", "Irelia", "Talon", "Vladimir", "Cassiopeia",
+         "Azir", "Mel", "Anivia", "Vex", "Syndra", "Tristana", "Singed", "Annie", "Quinn", "Heimerdinger"],
+  Minor: ["Naafiri", "Kassadin", "Taliyah", "Malzahar", "Zed", "Veigar", "Twisted Fate", "Katarina", "Vel'Koz",
+          "Aurelion Sol", "Kog'Maw", "Swain", "Kayle", "Lux", "Zac", "Nasus", "Cho'Gath", "Ziggs", "Xerath",
+          "Zilean", "Morgana", "Brand"]
+};

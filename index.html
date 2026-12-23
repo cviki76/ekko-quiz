@@ -64,17 +64,32 @@
   button.link { background: none; border: none; color: var(--muted); padding: 4px 6px; font-size: 14px; text-decoration: underline; }
   button:disabled { opacity: .45; cursor: default; }
 
-  .champ-list { display: grid; gap: 8px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-head .label { margin: 0; }
+  .mini { display: flex; gap: 6px; align-items: center; }
+  .mini button { padding: 4px 10px; font-size: 13px; }
+  .mini .sub { margin-right: 4px; }
+  .tier { margin-top: 16px; }
+  .tier:first-child { margin-top: 0; }
+  .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tier-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .tier-name::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tier); }
+  .tier-name .sub { font-weight: 400; }
+  .tier[data-tier="Extreme"] { --tier: var(--bad); }
+  .tier[data-tier="Major"] { --tier: #e07b39; }
+  .tier[data-tier="Even"] { --tier: var(--mid); }
+  .tier[data-tier="Minor"] { --tier: var(--good); }
+  .champ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
   .champ {
-    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--panel-2); cursor: pointer;
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel-2); text-align: left; min-width: 0;
   }
-  .champ input { width: 18px; height: 18px; accent-color: var(--accent); }
-  .champ img { width: 40px; height: 40px; border-radius: 8px; background: var(--border); }
-  .champ .name { font-weight: 600; }
-  .champ .meta { margin-left: auto; text-align: right; font-size: 13px; color: var(--muted); }
-  .bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-top: 4px; width: 120px; }
-  .bar i { display: block; height: 100%; background: var(--accent); }
+  .champ img { width: 32px; height: 32px; border-radius: 6px; background: var(--border); flex: none; }
+  .champ .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .champ .meta { font-size: 12px; color: var(--muted); }
+  .champ[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-2)); }
+  .champ:disabled { opacity: .4; }
+  .champ:disabled img { filter: grayscale(1); }
 
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
   .seg button { border: none; border-radius: 0; background: var(--panel-2); }
@@ -100,7 +115,11 @@
   .grades kbd, .actions kbd { font-size: 11px; opacity: .7; margin-left: 6px; font-family: inherit; }
 
   .choices { display: grid; gap: 8px; }
-  .choices button { text-align: left; padding: 12px 14px; }
+  .choices button { text-align: left; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+  .choices .num {
+    flex: none; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  }
   .choices button.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--panel-2)); }
   .choices button.picked-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--panel-2)); }
   .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
@@ -123,8 +142,15 @@
   <!-- Home -->
   <section id="home">
     <div class="panel">
-      <p class="label">Champions</p>
-      <div class="champ-list" id="champList"></div>
+      <div class="panel-head">
+        <p class="label">Champions</p>
+        <div class="mini">
+          <span class="sub" id="selCount"></span>
+          <button id="selAll">Select all</button>
+          <button id="selNone">Select none</button>
+        </div>
+      </div>
+      <div id="champList"></div>
     </div>
     <div class="panel">
       <div class="row">
@@ -226,10 +252,24 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-  let progress = load(KEY, {});
-  const prefs = Object.assign({ mode: "recall", pool: "due", champs: CHAMPIONS.map(c => c.id) }, load(PREFS, {}));
+  // Merge the full roster with the champions that have cards.
+  const slug = name => name.toLowerCase().replace(/[^a-z]/g, "");
+  const DDRAGON_FIX = { "LeBlanc": "Leblanc", "Cho'Gath": "Chogath", "Vel'Koz": "Velkoz" };
+  const withCards = Object.fromEntries(CHAMPIONS.map(c => [c.name, c]));
+  const TIERS = Object.entries(ROSTER).map(([tier, names]) => ({
+    tier,
+    champs: names.map(name => withCards[name] || {
+      id: slug(name), name, threat: tier, cards: [],
+      ddragon: DDRAGON_FIX[name] || name.replace(/[^A-Za-z]/g, "")
+    })
+  }));
+  const ROSTER_CHAMPS = TIERS.flatMap(t => t.champs);
+  const playable = ROSTER_CHAMPS.filter(c => c.cards.length);
 
-  const allCards = CHAMPIONS.flatMap(c => c.cards.map(card => ({ ...card, champ: c })));
+  let progress = load(KEY, {});
+  const prefs = Object.assign({ mode: "recall", pool: "due", champs: playable.map(c => c.id) }, load(PREFS, {}));
+
+  const allCards = playable.flatMap(c => c.cards.map(card => ({ ...card, champ: c })));
   const isDue = card => !progress[card.id] || progress[card.id].due <= Date.now();
   const box = card => progress[card.id]?.box ?? 0;
 
@@ -237,34 +277,67 @@
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const show = id => ["home", "quiz", "summary"].forEach(s => $(s).classList.toggle("hidden", s !== id));
-  const icon = c => `https://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${c.ddragon}.png`;
+  const icon = c => `https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/${c.ddragon}.png`;
 
   // ---------- Home ----------
-  function renderHome() {
+  function setChamps(ids, on) {
+    const s = new Set(prefs.champs);
+    ids.forEach(id => on ? s.add(id) : s.delete(id));
+    prefs.champs = [...s]; save(PREFS, prefs); renderPicker(); renderHint();
+  }
+
+  function renderPicker() {
     const list = $("champList");
     list.innerHTML = "";
-    for (const c of CHAMPIONS) {
-      const due = c.cards.filter(isDue).length;
-      const mastered = c.cards.filter(card => box(card) >= MASTERED_BOX).length;
-      const pct = Math.round(mastered / c.cards.length * 100);
-      const el = document.createElement("label");
-      el.className = "champ";
-      el.innerHTML = `
-        <input type="checkbox" ${prefs.champs.includes(c.id) ? "checked" : ""}>
-        <img src="${icon(c)}" alt="" onerror="this.style.visibility='hidden'">
-        <div><div class="name">${esc(c.name)}</div><div class="sub">${esc(c.threat)} threat · ${c.cards.length} cards</div></div>
-        <div class="meta">${due} due · ${mastered} mastered<div class="bar"><i style="width:${pct}%"></i></div></div>`;
-      el.querySelector("input").addEventListener("change", e => {
-        prefs.champs = e.target.checked ? [...new Set([...prefs.champs, c.id])] : prefs.champs.filter(id => id !== c.id);
-        save(PREFS, prefs); renderHint();
-      });
-      list.appendChild(el);
+    for (const { tier, champs } of TIERS) {
+      const ready = champs.filter(c => c.cards.length);
+      const picked = ready.filter(c => prefs.champs.includes(c.id)).length;
+      const group = document.createElement("div");
+      group.className = "tier"; group.dataset.tier = tier;
+      group.innerHTML = `
+        <div class="tier-head">
+          <span class="tier-name">${tier} <span class="sub">${picked}/${ready.length} selected · ${champs.length} matchups</span></span>
+          <span class="mini"><button data-a="all">All</button><button data-a="none">None</button></span>
+        </div>
+        <div class="champ-grid"></div>`;
+      group.querySelector('[data-a="all"]').disabled = !ready.length;
+      group.querySelector('[data-a="none"]').disabled = !ready.length;
+      group.querySelector('[data-a="all"]').onclick = () => setChamps(ready.map(c => c.id), true);
+      group.querySelector('[data-a="none"]').onclick = () => setChamps(ready.map(c => c.id), false);
+
+      const grid = group.querySelector(".champ-grid");
+      for (const c of champs) {
+        const b = document.createElement("button");
+        b.className = "champ";
+        const on = prefs.champs.includes(c.id);
+        b.setAttribute("aria-pressed", String(on && c.cards.length > 0));
+        b.disabled = !c.cards.length;
+        const due = c.cards.filter(isDue).length;
+        const mastered = c.cards.filter(card => box(card) >= MASTERED_BOX).length;
+        b.innerHTML = `
+          <img src="${icon(c)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <span style="min-width:0"><span class="name">${esc(c.name)}</span><br>
+          <span class="meta">${c.cards.length ? `${due} due · ${mastered}/${c.cards.length} ✓` : "no cards yet"}</span></span>`;
+        b.title = c.cards.length ? `${c.cards.length} cards` : "No cards yet";
+        b.onclick = () => setChamps([c.id], !on);
+        grid.appendChild(b);
+      }
+      list.appendChild(group);
     }
+    const n = playable.filter(c => prefs.champs.includes(c.id)).length;
+    $("selCount").textContent = `${n}/${playable.length} selected`;
+  }
+
+  function renderHome() {
+    renderPicker();
     const totalDue = allCards.filter(isDue).length;
     $("totals").textContent = `${totalDue} due / ${allCards.length} cards`;
     setSeg("modeSeg", prefs.mode); setSeg("poolSeg", prefs.pool);
     renderHint();
   }
+
+  $("selAll").onclick = () => setChamps(playable.map(c => c.id), true);
+  $("selNone").onclick = () => setChamps(playable.map(c => c.id), false);
 
   function setSeg(id, v) {
     for (const b of $(id).children) b.setAttribute("aria-pressed", String(b.dataset.v === v));
@@ -328,7 +401,7 @@
       const opts = shuffle([{ t: card.right, ok: true }, ...card.wrong.map(t => ({ t, ok: false }))]);
       opts.forEach((o, i) => {
         const b = document.createElement("button");
-        b.innerHTML = `${md(o.t)}<kbd>${i + 1}</kbd>`;
+        b.innerHTML = `<span class="num">${i + 1}</span><span>${md(o.t)}</span>`;
         b.dataset.ok = o.ok;
         b.addEventListener("click", () => pickChoice(b));
         list.appendChild(b);
