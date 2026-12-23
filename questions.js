@@ -2177,8 +2177,8 @@ window.CHAMPIONS = [
       {
         "id": "akshan-01",
         "phase": "Level 1 & early",
-        "q": "Level 1 vs Akshan. What's the danger in jungle?",
-        "a": "Don't go into **risky positions in jungle**. His **E can take almost your entire HP bar** depending on the angle.",
+        "q": "Start of the game vs Akshan: you want to walk into the jungle (e.g. to ward the triangle). What should you be worried about?",
+        "a": "Don't walk into **risky jungle positions** at level 1. Depending on the angle, his **E can take almost your entire HP bar**.",
         "right": "His E can take almost your entire HP bar from the right angle",
         "wrong": [
           "His Q roots you if it hits you inside a jungle brush or a wall",
@@ -6409,25 +6409,25 @@ window.CHAMPIONS = [
       {
         "id": "kassadin-14",
         "phase": "First reset & lv6",
-        "q": "Kassadin R's into you before level 11. Who wins the trade?",
-        "a": "**You still win**, especially if you **extend it a bit** and he **jumps on your R shadow**. That's why **standing still** vs Kassadin can be very useful.",
-        "right": "You still win, especially if you extend it and he jumps on your R shadow",
+        "q": "Before level 11, Kassadin R's into you. How do you set up the trade so you win it?",
+        "a": "**Stand still** and let him come to you. If he **jumps onto your R shadow** and you **extend the trade a bit**, you **still win** it before he hits level 11.",
+        "right": "Stand still, extend the trade a bit and bait him onto your R shadow",
         "wrong": [
-          "He wins, especially if you extend it and he jumps on your R shadow",
-          "He wins — disengage right away, since standing still against him loses",
-          "You win only if you end it fast, before he can reach your R shadow"
+          "Back off right away, since he wins every trade once his R is up",
+          "Trade short and E away before he can R onto you a second time",
+          "All-in him with E first so he can't R onto you in the first place"
         ]
       },
       {
         "id": "kassadin-15",
         "phase": "First reset & lv6",
-        "q": "Kassadin jumps in on you with R. What do you try to do?",
-        "a": "**E his R.**",
-        "right": "E his R",
+        "q": "Kassadin wants to R onto you. How do you dodge it?",
+        "a": "**Use your E to dodge his R** as he jumps in on you.",
+        "right": "Use your E to dodge his R as he jumps in",
         "wrong": [
-          "W his R",
-          "Q his R",
-          "Flash his R"
+          "Put W on yourself to shield the R damage",
+          "Flash away as soon as he starts his R",
+          "Q him first so the slow stops his jump"
         ]
       },
       {
@@ -9431,5 +9431,8 @@ window.ROSTER = {
 window.RESOLVED_NOTES = [
   "mxzn0xysmbvr", // syndra-04 moved to general-01
   "mxzn8z4gdv9b", // syndra-09 question reworded
-  "mxznw1kr518l"  // syndra-06 asks about her E being used, not buffered
+  "mxznw1kr518l", // syndra-06 asks about her E being used, not buffered
+  "mxzocvglmf9i", // akshan-01 framed as early jungle/warding
+  "mxzofkxe4ans", // kassadin-14 asks how to set up the trade
+  "mxzon4uwqmq6"  // kassadin-15 asks how to dodge his R
 ];
