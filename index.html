@@ -118,13 +118,26 @@
   .sources { color: var(--muted); font-size: 13px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
   .src { background: none; border: none; padding: 0 2px; font-size: 13px; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
   .src[aria-expanded="true"] { font-weight: 700; text-decoration-style: solid; }
-  .ref {
-    margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2);
-    max-height: 280px; overflow: auto; padding: 10px 12px; font-size: 14px; line-height: 1.55; white-space: pre-line;
+  main.wide { max-width: 1320px; }
+  #quiz.with-ref { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ref-panel {
+    position: sticky; top: 16px; max-height: calc(100vh - 32px); display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
   }
-  .ref-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; white-space: normal; }
-  .ref-head a { color: var(--muted); }
-  .ref mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .ref-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .ref-top img { width: 36px; height: 36px; border-radius: 8px; background: var(--border); }
+  .ref-top .link { margin-left: auto; font-size: 18px; text-decoration: none; }
+  .ref-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; }
+  .ref-tabs button { padding: 4px 10px; font-size: 13px; border-radius: 999px; }
+  .ref-tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .ref-body { padding: 12px 14px; overflow: auto; white-space: pre-line; font-size: 14.5px; line-height: 1.6; flex: 1; }
+  .ref-body mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 3px; padding: 1px 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ref-foot { padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; }
+  .ref-foot a { color: var(--muted); }
+  @media (max-width: 1000px) {
+    #quiz.with-ref { display: block; }
+    .ref-panel { position: static; max-height: 70vh; margin-top: 16px; }
+  }
   .yours { color: var(--muted); font-size: 14px; white-space: pre-line; margin-top: 12px; }
   .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
   .grades button { padding: 12px 8px; font-weight: 600; }
@@ -269,6 +282,7 @@
 
   <!-- Card -->
   <section id="quiz" class="hidden">
+   <div class="quiz-main">
     <div class="progress-top">
       <span id="counter"></span>
       <button class="link" id="quitBtn">End session</button>
@@ -326,6 +340,21 @@
         <button class="primary" id="nSave">Save note</button>
       </div>
     </div>
+   </div>
+
+   <aside class="ref-panel hidden" id="refPanel" aria-label="Guide reference">
+     <div class="ref-top">
+       <img id="refIcon" alt="">
+       <div style="min-width:0">
+         <b id="refName"></b>
+         <div class="sub">Full matchup from the guide · <span id="refCount"></span></div>
+       </div>
+       <button class="link" id="refClose" aria-label="Close reference">✕</button>
+     </div>
+     <div class="ref-tabs hidden" id="refTabs"></div>
+     <div class="ref-body" id="refBody"></div>
+     <div class="ref-foot"><a id="refLink" target="_blank" rel="noopener">Open the original guide ↗</a></div>
+   </aside>
   </section>
 
   <!-- Changes preview -->
@@ -370,8 +399,8 @@
 </main>
 
 <!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
-<script src="questions.js?v=11"></script>
-<script src="guide.js?v=11"></script>
+<script src="questions.js?v=12"></script>
+<script src="guide.js?v=12"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -425,7 +454,10 @@
   const esc = s => s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const show = id => ["home", "quiz", "summary", "preview"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  const show = id => {
+    ["home", "quiz", "summary", "preview"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+    if (id !== "quiz" && $("refPanel")) closeRef();
+  };
   const icon = c => `https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/${c.ddragon}.png`;
 
   // ---------- Home ----------
@@ -556,6 +588,7 @@
   }
 
   function renderCard() {
+    closeRef();
     const card = queue[idx];
     answered = false;
     $("counter").textContent = `Card ${idx + 1} of ${queue.length}`;
@@ -590,13 +623,14 @@
   const answerHtml = card => {
     const refs = card.sources?.length ? card.sources : [card.champ.name];
     const links = refs.filter(n => GUIDE[n]).map(n =>
-      `<button class="src" data-ref="${esc(n)}" aria-expanded="false">${card.sources?.length ? esc(n) : "📖 Reference"}</button>`).join("");
-    return md(card.a) + (links ? `<div class="sources">${card.sources?.length ? "From:" : ""} ${links}</div><div class="ref hidden"></div>` : "");
+      `<button class="src" data-ref="${esc(n)}" aria-expanded="false">${card.sources?.length ? esc(n) : "📖 Show reference"}</button>`).join("");
+    return md(card.a) + (links ? `<div class="sources">${card.sources?.length ? "From:" : ""} ${links}</div>` : "");
   };
 
   // Highlight the guide sentences that share the most meaningful words with the card.
   const STOP = new Set("the a an and or but if then than so to of in on at for with from by as is are was were be been it its it's this that these those you your he she his her him they them their we i can will just very more most much also not no do does dont don't get got have has into out up down over after before when while only even about which what who how why there here all any some one two lot really should would could make makes like".split(" "));
   const words = t => (t.toLowerCase().match(/[a-z0-9']+/g) || []).map(w => w.replace(/'s$/, "")).filter(w => w.length > 2 && !STOP.has(w));
+  // Returns the guide text as HTML with the most relevant sentences in <mark>.
   function refHtml(name, card) {
     const text = GUIDE[name];
     const keys = new Set(words(card.q + " " + card.a).filter(w => !words(name).includes(w)));
@@ -605,29 +639,57 @@
     const best = Math.max(0, ...scores);
     const cut = Math.max(2, Math.ceil(best * 0.6));
     const top = scores.map((sc, i) => [sc, i]).filter(([sc]) => sc >= cut).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, i]) => i);
-    const body = segs.map((seg, i) => top.includes(i) ? `<mark>${esc(seg)}</mark>` : esc(seg)).join("");
-    return `<div class="ref-head"><span><b>${esc(name)}</b> · from the guide</span><a href="${esc(window.GUIDE_URL || "#")}" target="_blank" rel="noopener">open guide ↗</a></div>${body}`;
+    return { html: segs.map((seg, i) => top.includes(i) ? `<mark>${esc(seg)}</mark>` : esc(seg)).join(""), marks: top.length };
   }
 
-  function showRef(btn, toggle) {
-    const box = btn.closest(".answer").querySelector(".ref");
-    const name = btn.dataset.ref;
-    const open = box.dataset.name === name && !box.classList.contains("hidden");
-    if (open && !toggle) return;
-    btn.closest(".sources").querySelectorAll(".src").forEach(b => b.setAttribute("aria-expanded", "false"));
-    if (open) { box.classList.add("hidden"); box.dataset.name = ""; return; }
-    box.innerHTML = refHtml(name, queue[idx]);
-    box.dataset.name = name; box.classList.remove("hidden");
-    btn.setAttribute("aria-expanded", "true");
-    const mark = box.querySelector("mark");
-    box.scrollTop = mark ? Math.max(0, mark.offsetTop - box.offsetTop - 40) : 0;
+  // Side panel with the full matchup text. Opens only after the answer is shown.
+  let refWanted = !!prefs.refOpen;
+  const refNames = card => (card.sources?.length ? card.sources : [card.champ.name]).filter(n => GUIDE[n]);
+
+  function openRef(name) {
+    const card = queue[idx], names = refNames(card);
+    if (!names.length) return;
+    name = names.includes(name) ? name : names[0];
+    const champ = ROSTER_CHAMPS.find(c => c.name === name);
+    $("refIcon").src = champ ? icon(champ) : "";
+    $("refName").textContent = card.sources?.length ? `${name} — source for this General card` : name;
+    const { html, marks } = refHtml(name, card);
+    $("refBody").innerHTML = html;
+    $("refCount").textContent = marks ? `${marks} highlighted passage${marks === 1 ? "" : "s"}` : "no exact passage found";
+    $("refLink").href = window.GUIDE_URL || "#";
+    $("refTabs").classList.toggle("hidden", names.length < 2);
+    $("refTabs").innerHTML = names.length < 2 ? "" : names.map(n => `<button data-ref="${esc(n)}" aria-pressed="${n === name}">${esc(n)}</button>`).join("");
+    document.querySelectorAll(".src").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.ref === name)));
+    $("refPanel").dataset.name = name;
+    $("refPanel").classList.remove("hidden");
+    $("quiz").classList.add("with-ref");
+    document.querySelector("main").classList.add("wide");
+    const mark = $("refBody").querySelector("mark");
+    $("refBody").scrollTop = mark ? Math.max(0, mark.offsetTop - $("refBody").offsetTop - 60) : 0;
+    if (innerWidth <= 1000) $("refPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  document.addEventListener("click", e => { const b = e.target.closest(".src"); if (b) showRef(b, true); });
-  // Hover previews on devices with a mouse.
+
+  function closeRef() {
+    $("refPanel").classList.add("hidden");
+    $("quiz").classList.remove("with-ref");
+    document.querySelector("main").classList.remove("wide");
+    document.querySelectorAll(".src").forEach(b => b.setAttribute("aria-expanded", "false"));
+  }
+
+  function setRefWanted(v) { refWanted = v; prefs.refOpen = v; save(PREFS, prefs); }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".src, #refTabs button"); if (!b) return;
+    const open = !$("refPanel").classList.contains("hidden") && $("refPanel").dataset.name === b.dataset.ref;
+    if (open && b.classList.contains("src")) { closeRef(); setRefWanted(false); }
+    else { openRef(b.dataset.ref); setRefWanted(true); }
+  });
+  // With the panel open, hovering a source name switches to it.
   document.addEventListener("mouseover", e => {
     const b = e.target.closest(".src");
-    if (b && matchMedia("(hover: hover)").matches) showRef(b, false);
+    if (b && !$("refPanel").classList.contains("hidden") && $("refPanel").dataset.name !== b.dataset.ref && matchMedia("(hover: hover)").matches) openRef(b.dataset.ref);
   });
+  $("refClose").addEventListener("click", () => { closeRef(); setRefWanted(false); });
 
   function reveal() {
     const card = queue[idx];
@@ -637,6 +699,7 @@
     $("revealRow").classList.add("hidden");
     $("revealed").classList.remove("hidden");
     document.activeElement.blur();
+    if (refWanted) openRef();
   }
 
   function pickChoice(btn) {
@@ -650,6 +713,7 @@
     if (!ok) btn.classList.add("picked-wrong");
     $("mcA").innerHTML = answerHtml(queue[idx]);
     $("mcAfter").classList.remove("hidden");
+    if (refWanted) openRef();
     record(ok ? 2 : 0);
   }
 
