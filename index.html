@@ -144,6 +144,14 @@
   .edit-form .hint { margin-top: 2px; }
   .missed-list button.link { font-size: 13px; padding: 0 4px; }
   .tag.noted { color: var(--mid); border-color: var(--mid); }
+  .flag {
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    border: 1px solid var(--mid); background: color-mix(in srgb, var(--mid) 12%, var(--panel));
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .flag div { flex: 1; }
+  .flag q { display: block; color: var(--muted); margin-top: 4px; font-style: italic; quotes: none; white-space: pre-line; }
+  .flag button { flex: none; padding: 6px 12px; font-size: 13px; }
   .card-top #noteBtn { margin-left: auto; }
   .mic-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; flex-wrap: wrap; }
   #micBtn.rec { border-color: var(--bad); color: var(--bad); font-weight: 600; }
@@ -232,6 +240,10 @@
         <span class="tag noted hidden" id="cardNoted"></span>
         <button class="link" id="noteBtn">🎤 Note</button>
       </div>
+      <div class="flag hidden" id="flagBanner">
+        <div><b>⚠ You flagged this card.</b> It may be wrong. Your note hasn't been applied yet.<q id="flagNote"></q></div>
+        <button id="skipBtn">Skip card</button>
+      </div>
       <div class="question" id="cardQ"></div>
 
       <div id="recallBox">
@@ -296,7 +308,7 @@
 </main>
 
 <!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
-<script src="questions.js?v=6"></script>
+<script src="questions.js?v=7"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -591,7 +603,11 @@
   // Notes and edits are written together to one JSON file the user picks once
   // (File System Access API, Chrome/Edge). Elsewhere they can download it.
   const NOTES = "ekko-quiz-notes-v1";
+  // Notes Claude has already applied are listed in questions.js; drop them here.
+  const RESOLVED = new Set(window.RESOLVED_NOTES || []);
   let notes = load(NOTES, []);
+  const resolvedNow = notes.filter(n => RESOLVED.has(n.id)).length;
+  if (resolvedNow) { notes = notes.filter(n => !RESOLVED.has(n.id)); save(NOTES, notes); }
   let noting = null, noteFrom = null;
   const notesFor = card => notes.filter(n => n.cardId === card.id);
 
@@ -599,7 +615,13 @@
     const n = notesFor(card).length;
     $("cardNoted").textContent = n === 1 ? "1 note" : `${n} notes`;
     $("cardNoted").classList.toggle("hidden", !n);
+    const open = notesFor(card);
+    $("flagBanner").classList.toggle("hidden", !open.length);
+    $("flagNote").textContent = open.length ? `“${open[open.length - 1].text}”` + (open.length > 1 ? ` (+${open.length - 1} more)` : "") : "";
   }
+
+  // Skip: move on without grading, so a broken card doesn't affect your progress.
+  $("skipBtn").addEventListener("click", () => next());
 
   function renderNoteList() {
     const mine = notesFor(noting);
@@ -704,7 +726,8 @@
     const counts = `${notes.length} note${notes.length === 1 ? "" : "s"}` + (ne ? ` · ${ne} older edit${ne === 1 ? "" : "s"}` : "");
     $("fileStatus").innerHTML = msg || (fileHandle
       ? `Saving changes to <b>${esc(fileHandle.name)}</b> · ${counts}`
-      : canPickFile ? `Changes file not chosen yet · ${counts}` : `${counts} · this browser can't auto-save files, use Download changes`);
+      : canPickFile ? `Changes file not chosen yet · ${counts}` : `${counts} · this browser can't auto-save files, use Download changes`)
+      + (resolvedNow ? `<br>✓ ${resolvedNow} note${resolvedNow === 1 ? " was" : "s were"} applied in the latest update and cleared.` : "");
     $("connectBtn").classList.toggle("hidden", !canPickFile);
   }
 
@@ -718,7 +741,7 @@
       try {
         const old = JSON.parse(await (await h.getFile()).text());
         const have = new Set(notes.map(n => n.id));
-        for (const n of old.notes || []) if (n.id && !have.has(n.id)) notes.push({ id: n.id, cardId: n.cardId, text: n.note, created: n.created });
+        for (const n of old.notes || []) if (n.id && !have.has(n.id) && !RESOLVED.has(n.id)) notes.push({ id: n.id, cardId: n.cardId, text: n.note, created: n.created });
         for (const e of old.edits || []) if (!edits[e.cardId] && cardById(e.cardId)) edits[e.cardId] = e.changes;
         save(NOTES, notes); save(EDITS, edits); applyEdits();
       } catch {}
@@ -750,10 +773,15 @@
   });
   $("clearNotesBtn").addEventListener("click", () => {
     if (!notes.length) return alert("No notes to clear.");
-    if (!confirm(`Delete all ${notes.length} notes? Do this after Claude has applied them.`)) return;
+    if (!confirm(`Delete all ${notes.length} notes? Applied notes clear themselves after an update, so you normally don't need this.`)) return;
     notes = []; save(NOTES, notes); syncFile();
   });
-  loadHandle().then(h => { if (h) fileHandle = h; renderFileStatus(); });
+  loadHandle().then(async h => {
+    if (h) fileHandle = h;
+    // Rewrite the file without the cleared notes, but only if we still have permission (no prompt on load).
+    if (h && resolvedNow) try { if (await h.queryPermission({ mode: "readwrite" }) === "granted") return syncFile(); } catch {}
+    renderFileStatus();
+  });
 
   // ---------- Progress backup ----------
   $("exportBtn").addEventListener("click", () => {

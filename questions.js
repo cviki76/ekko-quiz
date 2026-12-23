@@ -8688,3 +8688,7 @@ window.ROSTER = {
           "Aurelion Sol", "Kog'Maw", "Swain", "Kayle", "Lux", "Zac", "Nasus", "Cho'Gath", "Ziggs", "Xerath",
           "Zilean", "Morgana", "Brand"]
 };
+
+// Ids of notes (from matchup-changes.json) that have been applied to the cards above.
+// The page removes these notes from the browser and the changes file automatically.
+window.RESOLVED_NOTES = [];
