@@ -269,7 +269,8 @@
   </section>
 </main>
 
-<script src="questions.js"></script>
+<!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
+<script src="questions.js?v=4"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -287,7 +288,8 @@
   const slug = name => name.toLowerCase().replace(/[^a-z]/g, "");
   const DDRAGON_FIX = { "LeBlanc": "Leblanc", "Cho'Gath": "Chogath", "Vel'Koz": "Velkoz" };
   const withCards = Object.fromEntries(CHAMPIONS.map(c => [c.name, c]));
-  const TIERS = Object.entries(ROSTER).map(([tier, names]) => ({
+  const roster = window.ROSTER || { Major: CHAMPIONS.map(c => c.name) };
+  const TIERS = Object.entries(roster).map(([tier, names]) => ({
     tier,
     champs: names.map(name => withCards[name] || {
       id: slug(name), name, threat: tier, cards: [],
