@@ -129,6 +129,13 @@
   .summary-stats b { display: block; font-size: 26px; }
   .missed-list { padding-left: 18px; color: var(--muted); font-size: 14px; }
   footer { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-top .link { margin-left: auto; }
+  .tag.edited { color: var(--accent); border-color: var(--accent); }
+  .edit-form label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
+  .edit-form textarea { min-height: 0; }
+  .edit-form .hint { margin-top: 2px; }
+  .missed-list button.link { font-size: 13px; padding: 0 4px; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -177,8 +184,8 @@
       </div>
     </div>
     <footer>
-      <button class="link" id="exportBtn">Export progress</button>
-      <button class="link" id="importBtn">Import progress</button>
+      <button class="link" id="exportBtn">Export progress & edits</button>
+      <button class="link" id="importBtn">Import</button>
       <button class="link" id="resetBtn">Reset progress</button>
       <input type="file" id="importFile" accept="application/json" class="hidden">
     </footer>
@@ -191,7 +198,11 @@
       <button class="link" id="quitBtn">End session</button>
     </div>
     <div class="panel">
-      <div><span class="tag" id="cardChamp"></span><span class="tag" id="cardPhase"></span></div>
+      <div class="card-top">
+        <span class="tag" id="cardChamp"></span><span class="tag" id="cardPhase"></span>
+        <span class="tag edited hidden" id="cardEdited">edited</span>
+        <button class="link" id="editBtn">Edit</button>
+      </div>
       <div class="question" id="cardQ"></div>
 
       <div id="recallBox">
@@ -216,6 +227,26 @@
           <div class="answer" id="mcA"></div>
           <div class="actions"><button class="primary" id="nextBtn">Next <kbd>Space</kbd></button></div>
         </div>
+      </div>
+    </div>
+
+    <div class="panel edit-form hidden" id="editPanel">
+      <p class="label">Edit card</p>
+      <label for="eQ">Question</label>
+      <textarea id="eQ" rows="3"></textarea>
+      <label for="eA">Answer (shown after reveal)</label>
+      <textarea id="eA" rows="4"></textarea>
+      <p class="hint">Wrap words in **double asterisks** to make them bold.</p>
+      <label for="eRight">Multiple choice: correct option</label>
+      <textarea id="eRight" rows="2"></textarea>
+      <label>Multiple choice: wrong options</label>
+      <textarea id="eW0" rows="1"></textarea>
+      <textarea id="eW1" rows="1" style="margin-top:6px"></textarea>
+      <textarea id="eW2" rows="1" style="margin-top:6px"></textarea>
+      <div class="actions">
+        <button class="link" id="eRevert">Restore original</button>
+        <button id="eCancel">Cancel</button>
+        <button class="primary" id="eSave">Save</button>
       </div>
     </div>
   </section>
@@ -269,7 +300,20 @@
   let progress = load(KEY, {});
   const prefs = Object.assign({ mode: "recall", pool: "due", champs: playable.map(c => c.id) }, load(PREFS, {}));
 
-  const allCards = playable.flatMap(c => c.cards.map(card => ({ ...card, champ: c })));
+  // Local edits override the built-in text, keyed by card id.
+  const EDITS = "ekko-quiz-edits-v1";
+  const FIELDS = ["q", "a", "right", "wrong"];
+  let edits = load(EDITS, {});
+  const original = {};
+  const allCards = playable.flatMap(c => c.cards.map(card => {
+    original[card.id] = { q: card.q, a: card.a, right: card.right, wrong: [...card.wrong] };
+    return Object.assign({ ...card, champ: c }, edits[card.id]);
+  }));
+  const cardById = id => allCards.find(c => c.id === id);
+  const isEdited = card => !!edits[card.id];
+  function applyEdits() {
+    for (const card of allCards) Object.assign(card, original[card.id], edits[card.id]);
+  }
   const isDue = card => !progress[card.id] || progress[card.id].due <= Date.now();
   const box = card => progress[card.id]?.box ?? 0;
 
@@ -387,6 +431,7 @@
     $("cardChamp").textContent = card.champ.name;
     $("cardPhase").textContent = card.phase;
     $("cardQ").innerHTML = md(card.q);
+    $("cardEdited").classList.toggle("hidden", !isEdited(card));
     const mc = prefs.mode === "mc";
     $("recallBox").classList.toggle("hidden", mc);
     $("mcBox").classList.toggle("hidden", !mc);
@@ -460,7 +505,8 @@
     $("sGood").textContent = n(2); $("sMid").textContent = n(1); $("sBad").textContent = n(0);
     const weak = results.filter(r => r.grade < 2);
     $("missedWrap").classList.toggle("hidden", !weak.length);
-    $("missedList").innerHTML = weak.map(r => `<li>${md(r.card.q)}</li>`).join("");
+    $("missedList").innerHTML = weak.map(r =>
+      `<li>${md(r.card.q)} <button class="link" data-edit="${r.card.id}">Edit</button></li>`).join("");
     show("summary");
   }
 
@@ -473,7 +519,7 @@
     b.addEventListener("click", () => { record(+b.dataset.g); next(); }));
 
   document.addEventListener("keydown", e => {
-    if ($("quiz").classList.contains("hidden")) return;
+    if ($("quiz").classList.contains("hidden") || editing) return;
     const typing = document.activeElement === $("typed");
     if (prefs.mode === "recall") {
       const revealed = !$("revealed").classList.contains("hidden");
@@ -485,16 +531,75 @@
     }
   });
 
+  // ---------- Editing ----------
+  let editing = null, editFrom = null;
+
+  function openEdit(card, from) {
+    editing = card; editFrom = from;
+    $("eQ").value = card.q; $("eA").value = card.a; $("eRight").value = card.right;
+    card.wrong.forEach((w, i) => $("eW" + i).value = w);
+    $("eRevert").classList.toggle("hidden", !isEdited(card));
+    $("editPanel").classList.remove("hidden");
+    $("editPanel").previousElementSibling.classList.add("hidden");
+    if (from === "summary") show("quiz");
+    $("counter").textContent = `Editing ${card.champ.name} · ${card.phase}`;
+    $("eQ").focus();
+  }
+
+  function closeEdit() {
+    const from = editFrom;
+    editing = null;
+    $("editPanel").classList.add("hidden");
+    $("editPanel").previousElementSibling.classList.remove("hidden");
+    if (from === "summary") return finish();
+    const card = queue[idx];
+    const revealed = prefs.mode === "mc" ? answered : !$("revealed").classList.contains("hidden");
+    if (!revealed) return renderCard();
+    // Already answered: refresh the text in place so the card isn't graded twice.
+    $("counter").textContent = `Card ${idx + 1} of ${queue.length}`;
+    $("cardQ").innerHTML = md(card.q);
+    $("cardEdited").classList.toggle("hidden", !isEdited(card));
+    $(prefs.mode === "mc" ? "mcA" : "cardA").innerHTML = md(card.a);
+  }
+
+  function saveEdit() {
+    const val = id => $(id).value.trim();
+    const next = { q: val("eQ"), a: val("eA"), right: val("eRight"), wrong: [val("eW0"), val("eW1"), val("eW2")] };
+    if (!next.q || !next.a) return alert("Question and answer can't be empty.");
+    const orig = original[editing.id];
+    const diff = {};
+    for (const f of FIELDS) if (JSON.stringify(next[f]) !== JSON.stringify(orig[f])) diff[f] = next[f];
+    if (Object.keys(diff).length) edits[editing.id] = diff; else delete edits[editing.id];
+    save(EDITS, edits); applyEdits(); closeEdit();
+  }
+
+  $("editBtn").addEventListener("click", () => openEdit(queue[idx], "quiz"));
+  $("eSave").addEventListener("click", saveEdit);
+  $("eCancel").addEventListener("click", closeEdit);
+  $("eRevert").addEventListener("click", () => {
+    if (!confirm("Throw away your edit and restore the original card?")) return;
+    delete edits[editing.id]; save(EDITS, edits); applyEdits(); closeEdit();
+  });
+  $("missedList").addEventListener("click", e => {
+    const id = e.target.dataset?.edit; if (id) openEdit(cardById(id), "summary");
+  });
+
   // ---------- Progress backup ----------
   $("exportBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(progress, null, 1)], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "ekko-quiz-progress.json" });
+    const data = { version: 2, exported: new Date().toISOString(), progress, edits };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "ekko-quiz-backup.json" });
     a.click(); URL.revokeObjectURL(a.href);
   });
   $("importBtn").addEventListener("click", () => $("importFile").click());
   $("importFile").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { progress = JSON.parse(await f.text()); save(KEY, progress); renderHome(); alert("Progress imported."); }
+    try {
+      const data = JSON.parse(await f.text());
+      // v1 files were just the progress object.
+      if (data.version === 2) { progress = data.progress || {}; edits = data.edits || {}; } else progress = data;
+      save(KEY, progress); save(EDITS, edits); applyEdits(); renderHome(); alert("Imported.");
+    }
     catch { alert("That file isn't a valid progress export."); }
     e.target.value = "";
   });
