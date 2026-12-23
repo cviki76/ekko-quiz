@@ -5,6 +5,26 @@
 
 window.CHAMPIONS = [
   {
+    "id": "general",
+    "name": "General",
+    "ddragon": "Ekko",
+    "threat": "General",
+    "cards": [
+      {
+        "id": "general-01",
+        "phase": "Laning",
+        "q": "How do you dodge enemy spells while you're last-hitting?",
+        "a": "Move with **intention** and **bait their spells**: **pretend to go for a low-HP minion**, then **sidestep** when you think they'll throw. Once they've wasted the spell, **punish with your combo** or **take the last hit** safely.",
+        "right": "Fake going for a low-HP minion, sidestep, then punish or last-hit",
+        "wrong": [
+          "Stand behind your casters and only last-hit when they're out of mana",
+          "Walk straight in for every CS and use E to dodge whatever they throw",
+          "Last-hit only with Q from max range so their spells can't reach you"
+        ]
+      }
+    ]
+  },
+  {
     "id": "akali",
     "name": "Akali",
     "ddragon": "Akali",
@@ -4607,18 +4627,6 @@ window.CHAMPIONS = [
         ]
       },
       {
-        "id": "syndra-04",
-        "phase": "Trading",
-        "q": "How do you avoid Syndra's spells while last-hitting?",
-        "a": "Have **intention with your movement** and bait her spells: **pretend to go for a low-HP minion** and **sidestep** when you think she'll throw her spells.",
-        "right": "Pretend to go for a low-HP minion and sidestep her spells",
-        "wrong": [
-          "Stand still behind the wave so her spheres hit minions instead",
-          "Last-hit only with Q from max range so she can't reach you",
-          "Walk straight up for each CS and E away if she throws spells"
-        ]
-      },
-      {
         "id": "syndra-05",
         "phase": "QE interaction",
         "q": "Most Syndras E you away as soon as you jump on them. What's the key interaction?",
@@ -4669,13 +4677,13 @@ window.CHAMPIONS = [
       {
         "id": "syndra-09",
         "phase": "Mid game",
-        "q": "How do you approach Syndra in a side lane?",
+        "q": "You're playing aggressive on Syndra in a side lane. Which way should you come at her, and why?",
         "a": "Come from **multiple angles** so her **E doesn't get value**, and **flank her from fog of war**.",
-        "right": "Come from multiple angles and flank her from fog",
+        "right": "From multiple angles and out of fog, so her E gets no value",
         "wrong": [
-          "Walk straight at her so her E only knocks you back",
-          "Wait for her to use E on the wave, then just walk in",
-          "Stay at max range and poke her with Q until she leaves"
+          "Straight down the lane, so her E only knocks you back",
+          "From behind her wave, so her spheres hit the minions first",
+          "From max range with Q poke, so she burns her E early"
         ]
       },
       {
@@ -8313,7 +8321,7 @@ window.CHAMPIONS = [
       {
         "id": "zilean-01",
         "phase": "Level 1 & early",
-        "q": "Level 1, Zilean throws bombs from max range. Can you E onto him?",
+        "q": "Level 1, should you start E vs. Zilean?",
         "a": "It's **hard unless he severely misspaces**. You can play for lane and solokill early by **baiting him to push you in**.",
         "right": "Hard unless he misspaces — bait him into pushing you in",
         "wrong": [
@@ -8678,8 +8686,9 @@ window.CHAMPIONS = [
   }
 ];
 
-// Every matchup in the guide, grouped by its threat level.
+// Every matchup in the guide, grouped by its threat level. "General" holds cards that apply to every lane.
 window.ROSTER = {
+  General: ["General"],
   Extreme: ["Akali", "Yasuo", "Ryze"],
   Major: ["Orianna", "LeBlanc", "Sylas", "Akshan", "Zoe", "Qiyana", "Aurora", "Diana", "Jayce", "Kennen"],
   Even: ["Viktor", "Lissandra", "Ahri", "Yone", "Fizz", "Galio", "Irelia", "Talon", "Vladimir", "Cassiopeia",
@@ -8691,4 +8700,7 @@ window.ROSTER = {
 
 // Ids of notes (from matchup-changes.json) that have been applied to the cards above.
 // The page removes these notes from the browser and the changes file automatically.
-window.RESOLVED_NOTES = [];
+window.RESOLVED_NOTES = [
+  "mxzn0xysmbvr", // syndra-04 moved to general-01
+  "mxzn8z4gdv9b"  // syndra-09 question reworded
+];

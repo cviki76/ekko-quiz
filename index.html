@@ -83,6 +83,7 @@
   .tier-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
   .tier-name::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tier); }
   .tier-name .sub { font-weight: 400; }
+  .tier[data-tier="General"] { --tier: var(--accent); }
   .tier[data-tier="Extreme"] { --tier: var(--bad); }
   .tier[data-tier="Major"] { --tier: #e07b39; }
   .tier[data-tier="Even"] { --tier: var(--mid); }
@@ -350,7 +351,7 @@
 </main>
 
 <!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
-<script src="questions.js?v=7"></script>
+<script src="questions.js?v=8"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -391,6 +392,10 @@
     return Object.assign({ ...card, champ: c }, edits[card.id]);
   }));
   const cardById = id => allCards.find(c => c.id === id);
+  // Drop old edits that the built-in cards now already contain (Claude applied them).
+  for (const [id, ch] of Object.entries(edits))
+    if (!original[id] || Object.entries(ch).every(([f, v]) => JSON.stringify(original[id][f]) === JSON.stringify(v))) delete edits[id];
+  save(EDITS, edits);
   function applyEdits() {
     for (const card of allCards) Object.assign(card, original[card.id], edits[card.id]);
   }
@@ -429,7 +434,7 @@
       group.className = "tier"; group.dataset.tier = tier;
       group.innerHTML = `
         <div class="tier-head">
-          <span class="tier-name">${tier} <span class="sub">${picked}/${ready.length} selected${search ? "" : ` · ${champs.length} matchups`}</span></span>
+          <span class="tier-name">${tier} <span class="sub">${picked}/${ready.length} selected${search || tier === "General" ? "" : ` · ${champs.length} matchups`}</span></span>
           <span class="mini"><button data-a="all">All</button><button data-a="none">None</button></span>
         </div>
         <div class="champ-grid"></div>`;
