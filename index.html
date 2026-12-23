@@ -158,6 +158,7 @@
         </div>
       </div>
       <div id="champList"></div>
+      <p class="hint"><b>Due</b> = cards waiting to be practised now. <b>Mastered</b> = got right 4 times in a row, with gaps of 10 min → 1 day → 3 days → 7 days.</p>
     </div>
     <div class="panel">
       <div class="row">
@@ -363,8 +364,10 @@
         b.innerHTML = `
           <img src="${icon(c)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
           <span style="min-width:0"><span class="name">${esc(c.name)}</span><br>
-          <span class="meta">${c.cards.length ? `${due} due · ${mastered}/${c.cards.length} ✓` : "no cards yet"}</span></span>`;
-        b.title = c.cards.length ? `${c.cards.length} cards` : "No cards yet";
+          <span class="meta">${c.cards.length ? `${due} due · ${mastered} mastered` : "no cards yet"}</span></span>`;
+        b.title = c.cards.length
+          ? `${c.cards.length} cards · ${due} due now · ${mastered} mastered (right 4 times in a row, spread over days)`
+          : "No cards yet";
         b.onclick = () => setChamps([c.id], !on);
         grid.appendChild(b);
       }
