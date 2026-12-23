@@ -69,6 +69,14 @@
   .mini { display: flex; gap: 6px; align-items: center; }
   .mini button { padding: 4px 10px; font-size: 13px; }
   .mini .sub { margin-right: 4px; }
+  .search { position: relative; margin-bottom: 14px; }
+  .search input {
+    width: 100%; font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 36px 9px 12px;
+  }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .search button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: none; background: none; padding: 4px 8px; color: var(--muted); }
+  .no-match { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
   .tier { margin-top: 16px; }
   .tier:first-child { margin-top: 0; }
   .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -180,6 +188,10 @@
           <button id="selAll">Select all</button>
           <button id="selNone">Select none</button>
         </div>
+      </div>
+      <div class="search">
+        <input type="search" id="champSearch" placeholder="Search champions…  (Enter toggles a single match)" autocomplete="off" aria-label="Search champions">
+        <button id="clearSearch" class="hidden" aria-label="Clear search">✕</button>
       </div>
       <div id="champList"></div>
       <p class="hint"><b>Due</b> = cards waiting to be practised now. <b>Mastered</b> = got right 4 times in a row, with gaps of 10 min → 1 day → 3 days → 7 days.</p>
@@ -333,17 +345,26 @@
     prefs.champs = [...s]; save(PREFS, prefs); renderPicker(); renderHint();
   }
 
+  // Match ignoring case and punctuation, so "kogmaw" finds Kog'Maw and "tf" finds Twisted Fate.
+  let search = "";
+  const norm = t => t.toLowerCase().replace(/[^a-z]/g, "");
+  const initials = name => name.split(/[\s']+/).map(w => w[0] || "").join("").toLowerCase();
+  const matches = c => !search || norm(c.name).includes(search) || (search.length > 1 && initials(c.name) === search);
+  const visibleChamps = () => ROSTER_CHAMPS.filter(matches);
+
   function renderPicker() {
     const list = $("champList");
     list.innerHTML = "";
-    for (const { tier, champs } of TIERS) {
+    for (const { tier, champs: all } of TIERS) {
+      const champs = all.filter(matches);
+      if (!champs.length) continue;
       const ready = champs.filter(c => c.cards.length);
       const picked = ready.filter(c => prefs.champs.includes(c.id)).length;
       const group = document.createElement("div");
       group.className = "tier"; group.dataset.tier = tier;
       group.innerHTML = `
         <div class="tier-head">
-          <span class="tier-name">${tier} <span class="sub">${picked}/${ready.length} selected · ${champs.length} matchups</span></span>
+          <span class="tier-name">${tier} <span class="sub">${picked}/${ready.length} selected${search ? "" : ` · ${champs.length} matchups`}</span></span>
           <span class="mini"><button data-a="all">All</button><button data-a="none">None</button></span>
         </div>
         <div class="champ-grid"></div>`;
@@ -373,6 +394,7 @@
       }
       list.appendChild(group);
     }
+    if (!list.children.length) list.innerHTML = `<p class="no-match">No champion matches “${esc($("champSearch").value)}”.</p>`;
     const n = playable.filter(c => prefs.champs.includes(c.id)).length;
     $("selCount").textContent = `${n}/${playable.length} selected`;
   }
@@ -384,6 +406,19 @@
     setSeg("modeSeg", prefs.mode); setSeg("poolSeg", prefs.pool);
     renderHint();
   }
+
+  $("champSearch").addEventListener("input", e => {
+    search = norm(e.target.value);
+    $("clearSearch").classList.toggle("hidden", !e.target.value);
+    renderPicker();
+  });
+  $("champSearch").addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.target.value = ""; e.target.dispatchEvent(new Event("input")); }
+    if (e.key !== "Enter") return;
+    const hits = visibleChamps().filter(c => c.cards.length);
+    if (hits.length === 1) setChamps([hits[0].id], !prefs.champs.includes(hits[0].id));
+  });
+  $("clearSearch").onclick = () => { $("champSearch").value = ""; $("champSearch").dispatchEvent(new Event("input")); $("champSearch").focus(); };
 
   $("selAll").onclick = () => setChamps(playable.map(c => c.id), true);
   $("selNone").onclick = () => setChamps(playable.map(c => c.id), false);
