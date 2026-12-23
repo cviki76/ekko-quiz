@@ -21,6 +21,731 @@ window.CHAMPIONS = [
           "Walk straight in for every CS and use E to dodge whatever they throw",
           "Last-hit only with Q from max range so their spells can't reach you"
         ]
+      },
+      {
+        "id": "general-02",
+        "phase": "Levels 1–3",
+        "q": "The enemy mid has **Bone Plating** at level 1 and hasn't wasted a spell. Should you E start onto them?",
+        "a": "Usually **no**. **Start Q** and **poke the Bone Plating off** while focusing on CS, and **let the wave push to you** so it's on your side for later trades. Jumping in lets them shrug off your burst and outtrade you (e.g. vs Ryze, Yone, Galio, Twisted Fate, Aurelion Sol, Nasus, Diana). Exceptions are lanes you must win early, like **Kassadin** or **Akali**, where you jump anyway.",
+        "right": "No: start Q, poke the plating off and let the wave come to you",
+        "wrong": [
+          "Yes: E start anyway, since plating only blocks your first auto",
+          "No: start W so the shield absorbs their level 1 trade back",
+          "Yes: E start, but only after you've pushed the first wave in"
+        ],
+        "sources": [
+          "Ryze",
+          "Yone",
+          "Galio",
+          "Twisted Fate",
+          "Aurelion Sol",
+          "Nasus",
+          "Diana",
+          "Veigar",
+          "Tristana",
+          "Kassadin",
+          "Akali"
+        ]
+      },
+      {
+        "id": "general-03",
+        "phase": "Levels 1–3",
+        "q": "The enemy mid has **no Bone Plating** at level 1. How do you look for the ideal E start?",
+        "a": "E start is usually **strong**, but pick the moment: wait for them to **use a spell on the wave** or be **in an auto/last-hit animation**, then E on top and proc passive with **Hail of Blades** (e.g. Yone Q'ing the wave, Taliyah Q + auto, Kog'Maw autoing, Cassiopeia autoing a minion). Galio, Orianna, Swain and Katarina are also punishable this way.",
+        "right": "Wait until they spend a spell or auto on the wave, then E in",
+        "wrong": [
+          "E in the instant the first minions meet, before they can act",
+          "Skip E entirely and start W to guarantee a stun on them",
+          "Wait for level 2 first, since no plating means they'll play passive"
+        ],
+        "sources": [
+          "Yone",
+          "Taliyah",
+          "Kog'Maw",
+          "Cassiopeia",
+          "Galio",
+          "Orianna",
+          "Swain",
+          "Katarina",
+          "Aurelion Sol"
+        ]
+      },
+      {
+        "id": "general-04",
+        "phase": "Levels 1–3",
+        "q": "At level 1, how do you find out whether the enemy took **Bone Plating** or which spell they started?",
+        "a": "**Click on them** to check their runes and stats (many players use **preset runes**; bonus armor/MR on Orianna means she started E). Otherwise watch for tells: Fizz's autos **bleed** minions if he started W, Talon W'ing the wave, or just **wait for them to show a spell**.",
+        "right": "Click on them to check runes/stats and watch for spell tells",
+        "wrong": [
+          "Assume they took it and play the matchup the same way regardless",
+          "Trade one auto with them and check how much damage it blocks",
+          "Look at their summoner spells, since Bone Plating pairs with Ignite"
+        ],
+        "sources": [
+          "Yone",
+          "Galio",
+          "Orianna",
+          "Fizz",
+          "Talon"
+        ]
+      },
+      {
+        "id": "general-05",
+        "phase": "Levels 1–3",
+        "q": "It's level 1 and the enemy **hasn't shown any spell** yet. What do you do with your skill point?",
+        "a": "**Hold your level-up** and space aggressively. Many mids can **start E or W to deny your passive**, so don't E onto someone who hasn't shown a spell. Skill **E reactively** when they waste a spell (e.g. dodge Lux/Brand's E or W), otherwise just **start Q** to farm (e.g. vs Sylas, Lux, Mel, Talon, Zoe, Naafiri, Xerath).",
+        "right": "Hold it, bait a spell, then skill E reactively or start Q",
+        "wrong": [
+          "Level E right away so you're ready to jump the moment they move",
+          "Level W first so the shield covers any trade they start",
+          "Level Q right away and fire it at them to force their reaction"
+        ],
+        "sources": [
+          "Sylas",
+          "Lux",
+          "Mel",
+          "Talon",
+          "Zoe",
+          "Naafiri",
+          "Xerath",
+          "Brand"
+        ]
+      },
+      {
+        "id": "general-06",
+        "phase": "Trading",
+        "q": "When is the **safest moment to EQ** onto an enemy mid in lane?",
+        "a": "When they're **locked in a last-hit or auto animation**, or have **just used a key spell on the wave**. They can't dodge or deny your passive in time, so you can proc it with Hail of Blades and **run out** (e.g. Cho'Gath, Nasus, Naafiri, Zed, Kog'Maw, Vladimir, Azir).",
+        "right": "When they're locked in a last-hit animation or just used a spell",
+        "wrong": [
+          "When they've just backed off to the edge of their own wave",
+          "Right after they level up, before they can use the new rank",
+          "When your Q is coming off cooldown and theirs is still up"
+        ],
+        "sources": [
+          "Cho'Gath",
+          "Nasus",
+          "Naafiri",
+          "Zed",
+          "Kog'Maw",
+          "Vladimir",
+          "Azir",
+          "Irelia",
+          "Quinn"
+        ]
+      },
+      {
+        "id": "general-07",
+        "phase": "Trading",
+        "q": "The enemy has **every spell up**, including their dash/shield/CC. How do you trade?",
+        "a": "Don't jump in raw. Either **wait until their key spell is on cooldown** and punish it, or **only trade with your W shield** up so their trade-back is absorbed (e.g. Diana W, Akshan, Mel W+E, Tristana W, Irelia W, Brand, Lux, Vel'Koz).",
+        "right": "Wait for their key spell to go down, or trade with your W shield",
+        "wrong": [
+          "Jump in anyway and use the whole combo before they can react",
+          "Trade with autos only and save every spell for a later all-in",
+          "Fire Q from max range and let your passive slow finish the job"
+        ],
+        "sources": [
+          "Diana",
+          "Akshan",
+          "Mel",
+          "Tristana",
+          "Irelia",
+          "Brand",
+          "Lux",
+          "Vel'Koz",
+          "Aurora",
+          "Kennen",
+          "Naafiri"
+        ]
+      },
+      {
+        "id": "general-08",
+        "phase": "Trading",
+        "q": "Against a champion that can **deny your passive** with a dash or CC (Ahri, Azir, Mel, Galio, Vex), how do you start your combo?",
+        "a": "**EQ, then hold E2** (or press **S**) and pretend to jump in, to **bait their spell**. If they use it, dodge it and **E2 onto them**, or E2 to a minion or let it expire. Then trade on their cooldown. Changing up your **E2 timing** is the mindgame.",
+        "right": "EQ, hold E2 or press S to bait their spell, then E2 in after",
+        "wrong": [
+          "E2 onto them instantly so they have no time to react at all",
+          "Throw Q alone first and only use E if the Q connects",
+          "Walk in for a Hail of Blades auto first, then E away to proc"
+        ],
+        "sources": [
+          "Ahri",
+          "Azir",
+          "Mel",
+          "Galio",
+          "Vex",
+          "Yone",
+          "Cho'Gath",
+          "Lux"
+        ]
+      },
+      {
+        "id": "general-09",
+        "phase": "Ult & combos",
+        "q": "Against a mage whose key self-peel is their E/W (Taliyah, Vel'Koz, Ziggs, Morgana), how do you make the E2 mindgame **unwinnable** for them?",
+        "a": "Go **EQ → W**: they're stuck in your **Q slow** while the **W stun** lands on top of them, and you just **E2 reactively** to their spell. Even if they use it on themselves, you **get the shield** and still proc passive because they're stunned.",
+        "right": "EQ then W on them, and E2 reactively to whatever they cast",
+        "wrong": [
+          "W first from max range, then wait for the stun before you E",
+          "E2 straight away, then W yourself for the shield afterwards",
+          "Throw Q first, then E2 only after it hits so they see it coming"
+        ],
+        "sources": [
+          "Taliyah",
+          "Vel'Koz",
+          "Ziggs",
+          "Morgana"
+        ]
+      },
+      {
+        "id": "general-10",
+        "phase": "Ult & combos",
+        "q": "How do you **guarantee** your W stun on an immobile champion?",
+        "a": "**Hit your Q slow first**: once they're clipped, they're stuck inside your Q and can't walk out of the W. Use **EQ → W → E2** or **EQ → E2 → AA → W** (e.g. Cho'Gath, Kog'Maw, Aurelion Sol). This is especially strong when **receiving a gank**.",
+        "right": "Land the Q slow first, then cast W so they can't walk out",
+        "wrong": [
+          "Cast W from fog first and only then go for the EQ",
+          "Cast W directly on them as you E2, so it lands as you arrive",
+          "Wait for them to auto a minion, then W behind them to cut it off"
+        ],
+        "sources": [
+          "Cho'Gath",
+          "Kog'Maw",
+          "Aurelion Sol",
+          "Taliyah",
+          "Vladimir",
+          "Galio"
+        ]
+      },
+      {
+        "id": "general-11",
+        "phase": "Ult & combos",
+        "q": "You get hit by a **knockback, knockup, stun or root** (Syndra E, Ziggs W, Veigar cage, Lux Q) while your **E2 is still ready**. What can you do?",
+        "a": "**Buffer the CC with E2**: time the blink so it **cancels or shortens the CC** and lets you **connect and proc passive** or escape (e.g. Syndra QE, Ziggs W, Veigar cage, Lux Q, Vex fear, Galio E, Zac, Singed E, Twisted Fate gold card).",
+        "right": "Time E2 to buffer the CC so you still connect or escape",
+        "wrong": [
+          "Nothing: E2 is cancelled by any CC, so save it for after",
+          "Flash out immediately so the CC doesn't lead to their follow-up",
+          "Ult instantly, since R is the only thing that clears CC"
+        ],
+        "sources": [
+          "Syndra",
+          "Ziggs",
+          "Veigar",
+          "Lux",
+          "Vex",
+          "Galio",
+          "Zac",
+          "Singed",
+          "Twisted Fate",
+          "Brand",
+          "Taliyah"
+        ]
+      },
+      {
+        "id": "general-12",
+        "phase": "Ult & combos",
+        "q": "The enemy has a **dash or relocating ult** (Tristana R, Kassadin R, Zoe R, Yone R). How can you stay on them?",
+        "a": "**Hold E2** while they can use it and **follow them with E2** after the dash. Your E2 can follow many of these with good timing (e.g. Tristana R, Kassadin R, Zoe R, Yone R; Ryze R and TF R are possible but unreliable).",
+        "right": "Hold E2 and use it to follow them right after they dash",
+        "wrong": [
+          "Use E2 first so you're already on them when they dash",
+          "Ult forward to the spot they dash to, then E2 back after",
+          "Let them go and W the area so you get vision of their landing"
+        ],
+        "sources": [
+          "Tristana",
+          "Kassadin",
+          "Zoe",
+          "Yone",
+          "Ryze",
+          "Twisted Fate"
+        ]
+      },
+      {
+        "id": "general-13",
+        "phase": "Trading",
+        "q": "The enemy uses a short **untargetable/defensive spell** as you jump in (Vladimir pool, Naafiri W, Fizz E). How do you respond?",
+        "a": "**Keep walking forward**: your **E2 outlasts** the spell, so you can **jump on them right after it expires** instead of wasting E2 into it (e.g. Vladimir pool, Naafiri W, Fizz E held to full duration).",
+        "right": "Keep walking forward and E2 onto them right after it expires",
+        "wrong": [
+          "Back off at once, since your E2 will expire before it ends",
+          "E2 into it anyway so the Hail of Blades autos get queued",
+          "Use W on yourself and wait for the shield before re-engaging"
+        ],
+        "sources": [
+          "Vladimir",
+          "Naafiri",
+          "Fizz"
+        ]
+      },
+      {
+        "id": "general-14",
+        "phase": "Ult & combos",
+        "q": "An enemy goes into **Zhonya's, Guardian Angel or a stasis** like Zilean R or Bard R. How do you time your follow-up?",
+        "a": "Time your **W and Q1+Q2 to land at the same moment they come out**, so the stun and full Q damage connect instantly and you **kill them again**. The author says the same trick works vs **GA, Zhonya's, Bard R and TPs**.",
+        "right": "Time W and Q1+Q2 to land exactly as they come out of it",
+        "wrong": [
+          "Back off and save your combo until they've moved away from it",
+          "Throw your W early so it expires before they come out of it",
+          "Auto them during the stasis so your passive is stacked for later"
+        ],
+        "sources": [
+          "Zilean"
+        ]
+      },
+      {
+        "id": "general-15",
+        "phase": "Roaming & map",
+        "q": "An enemy is about to **dash away through your minions or to a set spot** (Yasuo, Irelia, Tristana W, Aurora R). Where do you place your W?",
+        "a": "Place it **where they'll dash to**, not on them: **on your own minions** vs Yasuo/Irelia when ganking, **extremely deep** to cut off Tristana's W, or the **far end** of Aurora's ult. Many players don't expect it (also Kassadin R, LeBlanc return spots).",
+        "right": "Where they'll land: on your minions or deep along their path",
+        "wrong": [
+          "Directly on top of them, so the stun is guaranteed on cast",
+          "Behind yourself, so you get the shield while they dash in",
+          "On their own minions, so they can't dash back toward safety"
+        ],
+        "sources": [
+          "Yasuo",
+          "Irelia",
+          "Tristana",
+          "Aurora",
+          "Kassadin",
+          "LeBlanc"
+        ]
+      },
+      {
+        "id": "general-16",
+        "phase": "Ult & combos",
+        "q": "The enemy **pops their ult in lane** or is **forced to ult** in a trade (Annie Tibbers, Swain, Singed, Ahri). What should you do?",
+        "a": "**Be happy and take the win.** Don't fight into it: **kite it out or let it run out**, and don't overcommit afterwards (e.g. Annie's Tibbers, Swain and Singed's ult, Ahri being forced to ult, Nasus ult).",
+        "right": "Take the win: kite or let the ult run out, don't overcommit",
+        "wrong": [
+          "Fight right away, since their ult is now on cooldown for you",
+          "Ult back instantly, so your clone heals off their ult damage",
+          "Back off to base, since the trade is lost the moment they ult"
+        ],
+        "sources": [
+          "Annie",
+          "Swain",
+          "Singed",
+          "Ahri",
+          "Nasus"
+        ]
+      },
+      {
+        "id": "general-17",
+        "phase": "Ult & combos",
+        "q": "An enemy commits their **big ult to run you down** (Kayle, Vladimir, Morgana, Akali). When do you use your R?",
+        "a": "Usually **ult out right away** instead of trying to statcheck them, before your clone ends up in a bad spot. **Your R has a much lower cooldown** than theirs, so trading ults is worth it (e.g. Kayle, Vladimir; also Morgana, Akali).",
+        "right": "Ult out right away: your R is much lower cooldown anyway",
+        "wrong": [
+          "Hold R until the last second, then ult back for max healing",
+          "Never ult: walk out with passive and save R for a teamfight",
+          "Ult forward into them, since their ult makes them stand still"
+        ],
+        "sources": [
+          "Kayle",
+          "Vladimir",
+          "Morgana",
+          "Akali"
+        ]
+      },
+      {
+        "id": "general-18",
+        "phase": "Ult & combos",
+        "q": "How can your **R's untargetability** counter certain enemy ults (Zed, Sylas, Veigar)?",
+        "a": "Time R to **dodge targeted ults**: ult his ult to make **Zed's mark not apply** (or ult **instantly** so your own ult hits him as he pops out), dodge **Sylas stealing your ult**, or dodge **Veigar's execute**.",
+        "right": "Ult to dodge targeted ults like Zed's mark or Sylas' steal",
+        "wrong": [
+          "Ult only for the heal, since it can't dodge any enemy ult",
+          "Ult early so the healing outlasts their whole ult damage",
+          "Ult only after their ult lands, so you heal off the damage"
+        ],
+        "sources": [
+          "Zed",
+          "Sylas",
+          "Veigar"
+        ]
+      },
+      {
+        "id": "general-19",
+        "phase": "Ult & combos",
+        "q": "You're taking ult damage and deciding **how long to hold your R**. What's the rule?",
+        "a": "It depends on their burst. Vs **slow, predictable damage** you can **edge your R** to the last second for maximum healing (e.g. Vel'Koz R). Vs **high burst or auto resets** (Azir knockup autos, Twisted Fate W reset, Jayce's E execute), **don't hold it too long**; ult early if you must.",
+        "right": "Edge it vs slow damage; ult early vs burst or auto resets",
+        "wrong": [
+          "Always ult the moment you take damage so the clone heals most",
+          "Always hold it to the last second, as the heal scales on missing HP",
+          "Only ult once they've used every spell, regardless of damage"
+        ],
+        "sources": [
+          "Vel'Koz",
+          "Azir",
+          "Twisted Fate",
+          "Jayce"
+        ]
+      },
+      {
+        "id": "general-20",
+        "phase": "Roaming & map",
+        "q": "What changes at **level 7**, and how should you play from then on?",
+        "a": "Level 7 is your **waveclear breakpoint**: against most champions you can **W yourself and Q the wave** to one-shot it, then **push and roam** to impact the map instead of handshaking (e.g. Brand, Lissandra, Syndra, Orianna, Taliyah, Zoe). Be careful vs champs like **LeBlanc** and **Mel** who can punish you Q'ing the wave.",
+        "right": "W yourself, one-shot the wave with Q, then push and roam",
+        "wrong": [
+          "Stop pushing and freeze the wave so the jungler can gank you",
+          "Start all-inning every wave, since level 7 is your kill spike",
+          "Hold the wave under your tower until you've finished DnD"
+        ],
+        "sources": [
+          "Brand",
+          "Lissandra",
+          "Syndra",
+          "Orianna",
+          "Taliyah",
+          "Zoe",
+          "Sylas",
+          "LeBlanc",
+          "Mel"
+        ]
+      },
+      {
+        "id": "general-21",
+        "phase": "Roaming & map",
+        "q": "You're against an **immobile mage with weak waveclear** (Veigar, Kog'Maw, Xerath, Vel'Koz, Annie, Vladimir). What's the mid-lane plan once you can't punish them 1v1?",
+        "a": "**Push and impact the map.** They **can't follow your roams**, are slow and vulnerable in **river**, and can't match your waveclear or skirmishing, so play for **roams, dives and 2v2s** with your jungler (e.g. Veigar, Kog'Maw, Xerath, Vel'Koz, Annie, Vladimir, Azir).",
+        "right": "Push and roam: they can't follow you or match your waveclear",
+        "wrong": [
+          "Stay mid and keep trading, since they can't escape your combo",
+          "Freeze the wave near your tower and farm until you hit 3 items",
+          "Shadow their movements, since they'll roam when you leave mid"
+        ],
+        "sources": [
+          "Veigar",
+          "Kog'Maw",
+          "Xerath",
+          "Vel'Koz",
+          "Annie",
+          "Vladimir",
+          "Azir",
+          "Brand"
+        ]
+      },
+      {
+        "id": "general-22",
+        "phase": "Roaming & map",
+        "q": "When do you **roam** against a mid that takes **towers and plates very fast** (Tristana, Ziggs)?",
+        "a": "**Choose your timers wisely**: roam **right after one-shotting the wave**, and **never leave on a cannon wave**, or they'll destroy your tower. Don't **overcommit** to the roam (the author says to treat Ziggs like an AP Tristana).",
+        "right": "Right after one-shotting the wave, never leaving on a cannon wave",
+        "wrong": [
+          "Any time their wave is pushing, since your tower has full HP",
+          "Only once they've left lane, so you never lose plates at all",
+          "Right as the cannon wave arrives, so their back timer gets worse"
+        ],
+        "sources": [
+          "Tristana",
+          "Ziggs"
+        ]
+      },
+      {
+        "id": "general-23",
+        "phase": "Roaming & map",
+        "q": "You're against a mid with **strong roams** (Ryze, Akshan, Quinn, Taliyah, Ahri). What should you do when they disappear?",
+        "a": "**Ping your team in advance** whenever they go into fog, and stay at least **even in tempo** so you can match or punish them. Vs Ahri especially, **don't give her free access to the wave**, as she can match or outtempo you.",
+        "right": "Ping your team in advance and keep at least even tempo",
+        "wrong": [
+          "Take their tower plates, since a roam always costs them more",
+          "Stay mid and freeze the wave, so they lose CS from roaming",
+          "Ignore it and invade their jungle with your jungler instead"
+        ],
+        "sources": [
+          "Ryze",
+          "Akshan",
+          "Quinn",
+          "Taliyah",
+          "Ahri"
+        ]
+      },
+      {
+        "id": "general-24",
+        "phase": "Roaming & map",
+        "q": "Against a long-range **artillery mage** (Vel'Koz, Ziggs, Xerath), what objective does the author call very valuable?",
+        "a": "**Taking the mid tier-1 tower.** It **severely limits their safety and push** in the midgame, and these champs are very vulnerable once forced into sidelanes (e.g. Vel'Koz, Ziggs, Xerath).",
+        "right": "Taking the mid tier-1 tower to limit their safety and push",
+        "wrong": [
+          "Taking an early Herald to break their mid tower in one charge",
+          "Getting a deep ward on their raptors to track their jungler",
+          "Contesting the first Drake so they have to rotate bot lane"
+        ],
+        "sources": [
+          "Vel'Koz",
+          "Ziggs",
+          "Xerath"
+        ]
+      },
+      {
+        "id": "general-25",
+        "phase": "Scaling",
+        "q": "The enemy mid buys a **Ruby Crystal / HP item** (Ryze, Twisted Fate, Galio, Kassadin, Viktor). How does that change your lane?",
+        "a": "They start to **statcheck you**: it's **no longer worth trading 1v1**. Only trade for **lane control/denying CS** with W up, and otherwise **push and play the map** with your jungler (e.g. Ryze, TF, Galio, Kassadin, Viktor).",
+        "right": "Stop trading them 1v1 and push to play the map instead",
+        "wrong": [
+          "Trade more, since HP items make your W% damage stronger now",
+          "Buy a Ruby Crystal yourself and keep trading on equal stats",
+          "All-in them before they finish the item they're building"
+        ],
+        "sources": [
+          "Ryze",
+          "Twisted Fate",
+          "Galio",
+          "Kassadin",
+          "Viktor",
+          "Zilean"
+        ]
+      },
+      {
+        "id": "general-26",
+        "phase": "Scaling",
+        "q": "You're against a champion that will **beat you 1v1 later** (Yasuo/Yone/Irelia with BotRK, Nasus, Ryze, Kassadin). What's your plan?",
+        "a": "**Don't play their game 1v1.** Use your **better waveclear** and play for **2v2s, 3v3s and teamfights**, where you're much stronger. **Patience and scaling** beat them, even if you have a lead (e.g. Yasuo, Yone, Irelia, Nasus, Ryze, Kassadin).",
+        "right": "Avoid their 1v1 and win through skirmishes and teamfights",
+        "wrong": [
+          "Force 1v1s in sidelane while your item lead is still big",
+          "Duel them early and often so they never reach their spike",
+          "Match them in sidelane with a split-push build instead"
+        ],
+        "sources": [
+          "Yasuo",
+          "Yone",
+          "Irelia",
+          "Nasus",
+          "Ryze",
+          "Kassadin"
+        ]
+      },
+      {
+        "id": "general-27",
+        "phase": "Scaling",
+        "q": "You're in a **hard early lane** and failing to get a lead (Akali, Zoe, Aurora, Ryze, Kassadin). What mindset does the author recommend?",
+        "a": "**Don't get desperate.** As long as you **stay even and farm well**, Ekko **outscales** many of these champions (Akali at ~2 items, Aurora once you have DnD, Zoe can't match you in sidelane). Play for good recalls instead of forcing trades.",
+        "right": "Don't force it: stay even, farm well and outscale them",
+        "wrong": [
+          "Force early fights, as these lanes only get worse over time",
+          "Roam every wave, since you can't win this lane at any point",
+          "Ask for repeated ganks until one of them finally works"
+        ],
+        "sources": [
+          "Akali",
+          "Zoe",
+          "Aurora",
+          "Ryze",
+          "Kassadin",
+          "Lux",
+          "Quinn"
+        ]
+      },
+      {
+        "id": "general-28",
+        "phase": "Runes & items",
+        "q": "What does finishing **Dusk and Dawn** change against champions who deny your passive with CC (Mel, Vex, TF, Brand, Veigar, Kennen)?",
+        "a": "You can **proc your passive through their CC/denial** (Mel E, Vex fear, TF gold card, Brand stun, Veigar cage, Kennen), so you can **EQ, proc, and kite out** with your W shield and keep trading in sidelane.",
+        "right": "You proc passive through their CC, so you can EQ and kite out",
+        "wrong": [
+          "It gives you tenacity, so their CC lasts a lot shorter",
+          "It lets you skip W, since the item shield replaces it",
+          "It makes your Q un-blockable, so it ignores spell shields"
+        ],
+        "sources": [
+          "Mel",
+          "Vex",
+          "Twisted Fate",
+          "Brand",
+          "Veigar",
+          "Kennen",
+          "Ziggs",
+          "Morgana",
+          "Annie"
+        ]
+      },
+      {
+        "id": "general-29",
+        "phase": "Runes & items",
+        "q": "When should you consider buying **Mercury's Treads**?",
+        "a": "When the enemy mid has strong **CC/burst** and **their team has additional CC threats**, so the boots give value against more than one champion (e.g. Syndra, Twisted Fate, Annie, Vex, Veigar, Zoe; Lissandra if they have +2 CC).",
+        "right": "When their mid has CC and the rest of their team has CC too",
+        "wrong": [
+          "Whenever the enemy mid is an AP champion, from first back",
+          "Only when the enemy mid is the single CC threat on their team",
+          "Only after finishing Dusk and Dawn, as a sixth-item swap"
+        ],
+        "sources": [
+          "Syndra",
+          "Twisted Fate",
+          "Annie",
+          "Vex",
+          "Veigar",
+          "Zoe",
+          "Lissandra"
+        ]
+      },
+      {
+        "id": "general-30",
+        "phase": "Trading",
+        "q": "The enemy is a **high-HP champion** (Ryze, Swain, Vladimir, Galio). Why are they still killable once low?",
+        "a": "Your **W% (passive-empowered autos) and Dusk and Dawn procs** do a lot of damage to **high-HP targets**, so if they get low you can finish them (e.g. Ryze, Swain, Vladimir, Galio).",
+        "right": "Your W% autos and DnD procs deal huge damage to high-HP targets",
+        "wrong": [
+          "Their resistances drop once low, so your Q deals true damage",
+          "High-HP champs have no escape spells, so Ignite always finishes",
+          "Your ult heals off their max HP, so you win long fights"
+        ],
+        "sources": [
+          "Ryze",
+          "Swain",
+          "Vladimir",
+          "Galio"
+        ]
+      },
+      {
+        "id": "general-31",
+        "phase": "Laning",
+        "q": "The enemy has **AOE that splashes off minions** (Taliyah Q, Swain E, Ziggs Q, Quinn Q, Brand E, TF red card). Where do you stand?",
+        "a": "**Not directly next to or behind your minions.** Stand **outside the wave** (or well in front/behind it) so you don't get poked for free when they hit the wave. You can also use this to **bait** the spell (e.g. Taliyah, Swain, Ziggs, Quinn, Brand, Twisted Fate, Kog'Maw).",
+        "right": "Outside the wave, not directly next to or behind your minions",
+        "wrong": [
+          "Right behind your minions, so they block the incoming spell",
+          "In the middle of your wave, so the damage is shared",
+          "Beside your tower, so you can last-hit with Q from range"
+        ],
+        "sources": [
+          "Taliyah",
+          "Swain",
+          "Ziggs",
+          "Quinn",
+          "Brand",
+          "Twisted Fate",
+          "Kog'Maw",
+          "Galio"
+        ]
+      },
+      {
+        "id": "general-32",
+        "phase": "Laning",
+        "q": "Why use your **E to dodge poke** even when you can't trade with it?",
+        "a": "Dodging their poke with E **costs you much less mana than their spell costs them**, and staying healthy keeps your **threat of jumping on them** alive. It's worth it **for the mana-to-HP ratio** (e.g. Ziggs, Xerath, Orianna, Brand, Mel).",
+        "right": "It costs you less mana than them and keeps your threat alive",
+        "wrong": [
+          "It resets your passive stacks so your next combo is stronger",
+          "It lowers your E cooldown, so you can use it again soon",
+          "It pushes the wave for you, so you get to roam earlier"
+        ],
+        "sources": [
+          "Ziggs",
+          "Xerath",
+          "Orianna",
+          "Brand",
+          "Mel"
+        ]
+      },
+      {
+        "id": "general-33",
+        "phase": "Laning",
+        "q": "Where do you want the **wave early**, and why is jumping in a **long lane** dangerous?",
+        "a": "Keep the wave **on your side** so you get **repeated chances to jump on them** and can run back to safety. If you jump in a **long lane** (wave on their side) with their spells up, they can **run you down** before you proc passive (e.g. Yasuo, Ryze, Irelia, Qiyana, Vladimir, Azir, Kog'Maw).",
+        "right": "On your side; in a long lane they can run you down after",
+        "wrong": [
+          "On their side, so you can dive them and take plates early",
+          "Shoved under their tower, so you can roam whenever you want",
+          "Frozen in the middle, so neither side has a gank threat"
+        ],
+        "sources": [
+          "Yasuo",
+          "Ryze",
+          "Irelia",
+          "Qiyana",
+          "Vladimir",
+          "Azir",
+          "Kog'Maw",
+          "Galio",
+          "Kayle"
+        ]
+      },
+      {
+        "id": "general-34",
+        "phase": "Trading",
+        "q": "Against champions with **short cooldowns** (Orianna, Taliyah, Twisted Fate, Yasuo), how long should your trades be?",
+        "a": "**Short.** **Proc your passive and run**: don't extend trades, as their low cooldowns let them trade back hard in long fights. Only extend if you have **extreme kill pressure** (e.g. Orianna, Taliyah, TF's 6s W, Yasuo).",
+        "right": "Short: proc your passive and run, don't extend the trade",
+        "wrong": [
+          "Extended: stay in until both your Q and E come back up",
+          "Long: your passive heal wins any trade that goes past 5 seconds",
+          "All-in: their short cooldowns mean they lack burst damage"
+        ],
+        "sources": [
+          "Orianna",
+          "Taliyah",
+          "Twisted Fate",
+          "Yasuo"
+        ]
+      },
+      {
+        "id": "general-35",
+        "phase": "Levels 1–3",
+        "q": "The enemy mid has **no Bone Plating** and an early-weak setup (e.g. **First Strike** Syndra, no-plating Veigar). What level 1 play can you make?",
+        "a": "**Wrap around the raptor wall and gank your own lane** at level 1, and you can take a big chunk of their HP (e.g. half of Syndra's HP), or force E start and make their game hard from level 1.",
+        "right": "Wrap around the raptor wall and gank your own lane at level 1",
+        "wrong": [
+          "Invade their red buff with your jungler to steal it at level 1",
+          "Leave the first wave to them and save HP for a level 2 all-in",
+          "Hold the first wave under your tower to set up a level 2 gank"
+        ],
+        "sources": [
+          "Syndra",
+          "Veigar"
+        ]
+      },
+      {
+        "id": "general-36",
+        "phase": "Teamfights",
+        "q": "How do you engage a teamfight against **champions with strong burst + CC** (Lux, Syndra, Qiyana, Cho'Gath, Ryze)?",
+        "a": "**Come from flanks / multiple angles** and **never go in first**; getting caught by their CC with teammates around usually means death. Only dive the backline when the key CC is down or you can **proc passive and run out** quickly (e.g. Lux, Syndra, Ryze, Galio, Heimerdinger).",
+        "right": "Come from flanks or multiple angles and never go in first",
+        "wrong": [
+          "Go in first so their CC lands on you instead of your carries",
+          "Wait at max range and only use Q to poke them down slowly",
+          "Engage head-on with R ready, as your ult clears their CC"
+        ],
+        "sources": [
+          "Lux",
+          "Syndra",
+          "Qiyana",
+          "Cho'Gath",
+          "Ryze",
+          "Galio",
+          "Heimerdinger"
+        ]
+      },
+      {
+        "id": "general-37",
+        "phase": "Roaming & map",
+        "q": "The enemy mid is **very immobile** (Diana, Brand, Swain, Anivia, Nasus, Xerath). How do you exploit it?",
+        "a": "**Hit W from fog of war**: their lack of mobility makes your **W stun easy to land**, in lane, in sidelane and in teamfights. Set them up for your **jungler** (e.g. Diana, Brand, Swain, Anivia, Nasus, Xerath).",
+        "right": "Land W on them from fog and set them up for your jungler",
+        "wrong": [
+          "Chase them down with Ignite, since they can't run from you",
+          "Fight them in lane right away, since they can't dodge your Q",
+          "Ignore them and split-push, as they can't come to stop you"
+        ],
+        "sources": [
+          "Diana",
+          "Brand",
+          "Swain",
+          "Anivia",
+          "Nasus",
+          "Xerath"
+        ]
       }
     ]
   },

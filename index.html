@@ -115,6 +115,7 @@
     background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
   }
   .answer { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 16px 0; white-space: pre-line; }
+  .sources { color: var(--muted); font-size: 13px; margin-top: 8px; }
   .yours { color: var(--muted); font-size: 14px; white-space: pre-line; margin-top: 12px; }
   .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
   .grades button { padding: 12px 8px; font-weight: 600; }
@@ -351,7 +352,7 @@
 </main>
 
 <!-- Bump ?v= on every content update so browsers don't pair a new page with a stale questions.js. -->
-<script src="questions.js?v=8"></script>
+<script src="questions.js?v=9"></script>
 <script>
 (() => {
   const KEY = "ekko-quiz-progress-v1";
@@ -565,9 +566,13 @@
     }
   }
 
+  // General cards list the matchups they were drawn from.
+  const answerHtml = card => md(card.a) +
+    (card.sources?.length ? `<div class="sources">From: ${card.sources.map(esc).join(", ")}</div>` : "");
+
   function reveal() {
     const card = queue[idx];
-    $("cardA").innerHTML = md(card.a);
+    $("cardA").innerHTML = answerHtml(card);
     const typed = $("typed").value.trim();
     $("yours").textContent = typed ? `You wrote: ${typed}` : "";
     $("revealRow").classList.add("hidden");
@@ -584,7 +589,7 @@
       if (b.dataset.ok === "true") b.classList.add("correct");
     }
     if (!ok) btn.classList.add("picked-wrong");
-    $("mcA").innerHTML = md(queue[idx].a);
+    $("mcA").innerHTML = answerHtml(queue[idx]);
     $("mcAfter").classList.remove("hidden");
     record(ok ? 2 : 0);
   }
