@@ -182,7 +182,12 @@
   pre.json .k { color: var(--accent); }
   pre.json .s { color: var(--text); }
   pre.json .n { color: var(--mid); }
-  .file-status { text-align: center; color: var(--muted); font-size: 13px; margin: 18px 0 0; }
+  .changes-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
+  }
+  .changes-bar .mini { flex-wrap: wrap; }
+  .file-status { color: var(--muted); font-size: 13px; }
   .file-status b { color: var(--text); }
   .hidden { display: none !important; }
 </style>
@@ -196,6 +201,15 @@
 
   <!-- Home -->
   <section id="home">
+    <div class="changes-bar">
+      <span class="file-status" id="fileStatus"></span>
+      <div class="mini">
+        <button id="previewBtn">Preview changes</button>
+        <button id="downloadChangesBtn">Download changes</button>
+        <button id="connectBtn">Choose file</button>
+        <button id="clearNotesBtn">Clear notes</button>
+      </div>
+    </div>
     <div class="panel">
       <div class="row">
         <div>
@@ -236,12 +250,7 @@
       <div id="champList"></div>
       <p class="hint"><b>Due</b> = cards waiting to be practised now. <b>Mastered</b> = got right 4 times in a row, with gaps of 10 min → 1 day → 3 days → 7 days.</p>
     </div>
-    <p class="file-status" id="fileStatus"></p>
     <footer>
-      <button class="link" id="previewBtn">Preview changes</button>
-      <button class="link" id="connectBtn">Choose changes file</button>
-      <button class="link" id="downloadChangesBtn">Download changes</button>
-      <button class="link" id="clearNotesBtn">Clear notes</button>
       <button class="link" id="exportBtn">Export progress</button>
       <button class="link" id="importBtn">Import</button>
       <button class="link" id="resetBtn">Reset progress</button>
